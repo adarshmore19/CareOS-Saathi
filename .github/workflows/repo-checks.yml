@@ -1,0 +1,42 @@
+name: Repository Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  repo-checks:
+    name: Formatting, Config & Secret Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install root tooling
+        run: pnpm install --frozen-lockfile
+
+      - name: Prettier format check
+        run: pnpm format:check
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config -q
+
+      - name: Validate environment template
+        run: ./infrastructure/scripts/validate-env.sh
+
+      - name: Scan for prohibited secrets
+        run: ./infrastructure/scripts/check-secrets.sh

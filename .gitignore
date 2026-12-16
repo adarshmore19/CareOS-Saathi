@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+package-lock.json
+
+# Next.js / Frontend build outputs
+apps/web/.next/
+apps/web/out/
+apps/web/build/
+packages/*/dist/
+*.tsbuildinfo
+
+# Python / uv / Testing
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+services/api/.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Environment & Secrets (never commit real secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.crt
+credentials*.json
+service-account*.json
+
+# Supabase local CLI artifacts
+supabase/.branches/
+supabase/.temp/
+
+# Playwright & test reports
+playwright-report/
+test-results/
+blob-report/
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

@@ -1,0 +1,48 @@
+[project]
+name = "careos-saathi-api"
+version = "0.1.0"
+description = "CareOS Saathi backend API service"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "alembic==1.15.2",
+  "asyncpg==0.30.0",
+  "email-validator==2.2.0",
+  "fastapi==0.115.12",
+  "httpx==0.28.1",
+  "pydantic==2.11.4",
+  "pydantic-settings==2.9.1",
+  "pyjwt[crypto]==2.10.1",
+  "redis==5.2.1",
+  "sqlalchemy[asyncio]==2.0.40",
+  "structlog==25.3.0",
+  "uvicorn[standard]==0.34.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "aiosqlite==0.21.0",
+  "pytest==8.3.5",
+  "pytest-asyncio==0.26.0",
+  "pyyaml==6.0.2",
+  "ruff==0.11.8",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107"]
+"alembic/**" = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+

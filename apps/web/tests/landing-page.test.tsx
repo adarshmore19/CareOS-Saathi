@@ -1,0 +1,71 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { LandingPage } from "@/components/marketing/landing-page";
+import { LanguageProvider } from "@/lib/i18n/language-context";
+
+describe("Public Landing Page & Translations", () => {
+  it("renders all required Art Nouveau Florido sections and honest capability labels", () => {
+    render(
+      <LanguageProvider>
+        <LandingPage />
+      </LanguageProvider>
+    );
+
+    expect(screen.getByRole("heading", { name: "Care that grows with you." })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Healthcare support, government benefits and family coordination, thoughtfully brought together."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Get started/i }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("link", { name: /Discover how it works/i })).toBeInTheDocument();
+
+    expect(screen.getByRole("heading", { name: "Elders" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Families" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Caretakers" })).toBeInTheDocument();
+
+    expect(screen.getAllByText(/government authorities/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
+      "href",
+      "/privacy"
+    );
+    expect(screen.getByRole("link", { name: "Terms of service" })).toHaveAttribute(
+      "href",
+      "/terms"
+    );
+    expect(screen.getByRole("link", { name: "Accessibility statement" })).toHaveAttribute(
+      "href",
+      "/accessibility"
+    );
+  });
+
+  it("switches UI completely across Hindi and Marathi while keeping verified English legal text", () => {
+    render(
+      <LanguageProvider>
+        <LandingPage />
+      </LanguageProvider>
+    );
+
+    const selector = screen.getByLabelText("Preferred language");
+
+    // Hindi
+    fireEvent.change(selector, { target: { value: "hi" } });
+    expect(screen.getAllByRole("link", { name: "शुरू करें" }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole("heading", { name: "वरिष्ठ नागरिक" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "गोपनीयता नीति" })).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Final eligibility decisions for government benefits are made solely/i)
+        .length
+    ).toBeGreaterThanOrEqual(1);
+
+    // Marathi
+    fireEvent.change(selector, { target: { value: "mr" } });
+    expect(screen.getAllByRole("link", { name: "सुरू करा" }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole("heading", { name: "कुटुंबे" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "गोपनीयता धोरण" })).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Final eligibility decisions for government benefits are made solely/i)
+        .length
+    ).toBeGreaterThanOrEqual(1);
+  });
+});

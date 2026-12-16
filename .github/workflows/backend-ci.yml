@@ -1,0 +1,54 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Ruff, Pytest & Startup Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --frozen --all-extras
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Pytest suite
+        run: uv run pytest -v
+
+      - name: Alembic offline DDL check
+        run: uv run alembic upgrade head --sql >/dev/null
+
+      - name: FastAPI import and startup check
+        run: |
+          uv run python -c "
+          import asyncio
+          from app.main import create_app
+
+          async def verify() -> None:
+              app = create_app()
+              async with app.router.lifespan_context(app):
+                  assert app.title == 'CareOS Saathi API'
+
+          asyncio.run(verify())
+          "

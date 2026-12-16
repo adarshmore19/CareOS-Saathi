@@ -1,0 +1,109 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: careos-saathi-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - careos_saathi_net
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./services/api
+      dockerfile: ../../infrastructure/docker/api.Dockerfile
+      target: dev
+    container_name: careos-saathi-api
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      APP_NAME: ${APP_NAME:-CareOS Saathi API}
+      APP_ENV: ${APP_ENV:-development}
+      API_VERSION: ${API_VERSION:-0.1.0}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Points to local Supabase CLI PostgreSQL running on the Docker host by default.
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql+asyncpg://postgres:postgres@host.docker.internal:54322/postgres}
+      REDIS_URL: ${DOCKER_REDIS_URL:-redis://redis:6379/0}
+      SUPABASE_URL: ${DOCKER_SUPABASE_URL:-http://host.docker.internal:54321}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-replace-with-local-supabase-anon-key}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-replace-with-local-supabase-service-role-key}
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-replace-with-local-supabase-jwt-secret}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-authenticated}
+      JWT_VERIFY_ISSUER: ${JWT_VERIFY_ISSUER:-true}
+      SUPABASE_JWKS_URL: ${SUPABASE_JWKS_URL:-}
+      INVITATION_EXPIRY_HOURS: ${INVITATION_EXPIRY_HOURS:-72}
+      INVITATION_RATE_LIMIT_MAX: ${INVITATION_RATE_LIMIT_MAX:-10}
+      INVITATION_RATE_LIMIT_WINDOW_SECONDS: ${INVITATION_RATE_LIMIT_WINDOW_SECONDS:-900}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-dev_preview}
+      EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-no-reply@careos-saathi.example}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+    volumes:
+      - ./services/api/app:/app/app
+      - ./services/api/alembic:/app/alembic
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/app/.venv/bin/python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - careos_saathi_net
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: ./infrastructure/docker/web.Dockerfile
+      target: dev
+    container_name: careos-saathi-web
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-CareOS Saathi}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://127.0.0.1:54321}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-replace-with-local-supabase-anon-key}
+    volumes:
+      - ./apps/web/src:/workspace/apps/web/src
+      - ./packages/shared-types/src:/workspace/packages/shared-types/src
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - careos_saathi_net
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+
+networks:
+  careos_saathi_net:
+    driver: bridge

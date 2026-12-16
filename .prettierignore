@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+build/
+*.tsbuildinfo
+.venv/
+pnpm-lock.yaml
+uv.lock
+supabase/.temp/
+supabase/.branches/
+playwright-report/
+test-results/
