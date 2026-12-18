@@ -103,3 +103,14 @@ def require_elder_access(
         )
 
     return _dependency
+
+
+async def require_admin_user(
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_current_principal)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> AuthenticatedPrincipal:
+    """Require an explicit ADMIN role assignment stored in user_roles."""
+    roles = await IdentityRepository(session).get_user_roles(principal.user_id)
+    if "ADMIN" not in roles:
+        raise AppError("FORBIDDEN", "Administrator role is required for this operation.", 403)
+    return principal

@@ -16,8 +16,8 @@ export function OverviewPanel() {
           CareOS Saathi Workspace
         </h1>
         <p className="max-w-3xl text-lg text-muted-foreground">
-          Phase 0 application foundation for elderly healthcare coordination, document readiness,
-          and government benefits assistance across Marathi, Hindi, and English.
+          CareOS Saathi workspace for elderly healthcare coordination, private document OCR,
+          verified government schemes, and family assistance across Marathi, Hindi, and English.
         </p>
       </section>
 
@@ -26,10 +26,10 @@ export function OverviewPanel() {
       <section aria-labelledby="modules-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="modules-heading" className="text-2xl font-semibold text-foreground">
-            Platform Modules (Phase 0 Placeholders)
+            Platform Modules
           </h2>
           <p className="text-sm text-muted-foreground">
-            Navigation shell verified; domain workflows will be enabled in subsequent phases.
+            Care plans, document OCR, verified schemes, guided applications, and voice assistance.
           </p>
         </div>
 

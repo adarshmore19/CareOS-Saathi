@@ -36,7 +36,7 @@ interface LandingPageProps {
 
 const CHALLENGE_ICONS = [Pill, CalendarClock, FileSearch, Landmark, ShieldAlert] as const;
 const FEATURE_ICONS = [HeartHandshake, Landmark, FileSearch, Users, Mic] as const;
-const FEATURE_VARIANTS = ["info", "info", "info", "success", "warning"] as const;
+const FEATURE_VARIANTS = ["success", "success", "success", "success", "info"] as const;
 const AUDIENCE_ICONS = [UserCheck, Users, HeartHandshake] as const;
 const TRUST_ICONS = [UserCheck, Lock, FileSearch, Scale] as const;
 
@@ -115,7 +115,7 @@ export function LandingPage({ isAuthenticated = false }: LandingPageProps) {
           />
 
           <ol className="mt-8 grid gap-4 md:grid-cols-5">
-            {t.landing.workflowSteps.map((item, idx) => (
+            {t.landing.workflowSteps.map((item) => (
               <li key={item.step} className="list-none">
                 <NouveauCard className="flex h-full flex-col justify-between p-5">
                   <div>
@@ -123,10 +123,7 @@ export function LandingPage({ isAuthenticated = false }: LandingPageProps) {
                       <span className="font-mono text-sm font-medium text-[#008080]">
                         {item.step}
                       </span>
-                      <Badge
-                        variant={idx === 0 || idx === 4 ? "success" : "outline"}
-                        className="text-xs"
-                      >
+                      <Badge variant="success" className="text-xs">
                         {item.status}
                       </Badge>
                     </div>

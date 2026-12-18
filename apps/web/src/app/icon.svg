@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CareOS Saathi emblem">
+  <rect width="64" height="64" rx="16" fill="#008080" />
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="none" stroke="#cfb53b" stroke-width="2" />
+  <path
+    d="M32 14C24 20 18 28 18 37c0 7.7 6.3 13 14 13s14-5.3 14-13c0-9-6-17-14-23zm0 8c4.2 4.2 7.5 9.2 7.5 15 0 4.2-3.2 7-7.5 7s-7.5-2.8-7.5-7c0-5.8 3.3-10.8 7.5-15z"
+    fill="#fffff0"
+  />
+  <circle cx="32" cy="36" r="4" fill="#cfb53b" />
+</svg>
+

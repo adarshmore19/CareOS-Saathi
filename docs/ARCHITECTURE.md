@@ -9,9 +9,9 @@ CareOS Saathi is organized as a modular monorepo separating the Next.js App Rout
 | `apps/web`              | Next.js App Router public website, Art Nouveau Florido design system, SSR Auth, dashboards |
 | `services/api`          | FastAPI backend, JWT verification, RBAC/relationship authorization, SQLAlchemy, Alembic    |
 | `packages/shared-types` | Shared TypeScript contracts mirroring FastAPI response envelopes and identity schemas      |
-| `supabase`              | Local Supabase CLI configuration, extensions, and PostgreSQL Row Level Security policies   |
-| `infrastructure`        | Dockerfiles and repository verification scripts                                            |
-| `docs`                  | Architecture, database, development, security, and API reference docs                      |
+| `supabase`              | Supabase Cloud migrations: extensions (`pgcrypto`), RLS policies, and Storage buckets      |
+| `infrastructure`        | Optional Dockerfiles, DB verification (`db-verify.py`), and env/secret validation scripts  |
+| `docs`                  | Architecture, database, hybrid infrastructure guide, development, security, and API docs   |
 
 ## Design System: Art Nouveau Florido
 
@@ -22,8 +22,8 @@ CareOS Saathi is organized as a modular monorepo separating the Next.js App Rout
 ## Authentication & Session Architecture
 
 1. **Browser & SSR (`apps/web/src/lib/supabase/`):** Uses `@supabase/ssr` (`createBrowserClient`, `createServerClient`, and `src/middleware.ts`) to persist sessions in HTTP cookies rather than `localStorage`.
-2. **Route Protection:** Next.js middleware refreshes auth cookies and redirects unauthenticated requests targeting `/dashboard/*` or `/onboarding` to `/login?next=<safe_path>`.
-3. **Authoritative Backend Verification (`services/api/app/core/security.py`):** FastAPI independently validates `Authorization: Bearer <jwt>` tokens using either Supabase JWKS (`RS256` / `ES256`) or `SUPABASE_JWT_SECRET` (`HS256`), verifying `exp`, `aud`, `iss`, and `sub` UUID. Frontend route protection is treated strictly as UX.
+2. **Route Protection:** Next.js middleware refreshes auth cookies and redirects unauthenticated requests targeting `/dashboard/*`, `/onboarding`, `/medications`, `/my-care`, or `/family` to `/login?next=<safe_path>`.
+3. **Authoritative Backend Verification (`services/api/app/core/security.py`):** FastAPI independently validates `Authorization: Bearer <jwt>` tokens using either Supabase Cloud JWKS (`RS256` / `ES256`) or `SUPABASE_JWT_SECRET` (`HS256`), verifying `exp`, `aud`, `iss`, and `sub` UUID. Frontend route protection is treated strictly as UX.
 
 ## Identity & Relationship Model
 
@@ -35,6 +35,11 @@ CareOS Saathi is organized as a modular monorepo separating the Next.js App Rout
 
 ## Trust Boundaries
 
-1. **Browser ↔ Next.js / FastAPI:** All inputs validated with Zod (UX) and Pydantic v2 (authoritative server boundary).
-2. **FastAPI ↔ Supabase Auth:** Verified JWT required for all identity, onboarding, elder, relationship, consent, and invitation routes.
-3. **FastAPI ↔ PostgreSQL:** Backend authorization (`app/services/authorization_service.py`) validates relationship status (`ACTIVE` only) and permission level on every `elder_id` request, reinforced by PostgreSQL RLS policies (`supabase/migrations/20261215010000_phase1_rls_policies.sql`).
+1. **Browser ↔ Next.js / FastAPI:** All inputs validated with Zod/React state (UX) and Pydantic v2 (authoritative server boundary).
+2. **FastAPI ↔ Supabase Auth:** Verified JWT required for all identity, onboarding, elder, relationship, consent, invitation, care management, and notification routes.
+3. **FastAPI ↔ PostgreSQL:** Backend authorization (`app/services/authorization_service.py`) validates relationship status (`ACTIVE` only) and permission level (`VIEW_CARE` / `MANAGE_CARE`) on every `elder_id` request, reinforced by PostgreSQL RLS policies (`supabase/migrations/20261215010000_phase1_rls_policies.sql` and `20261216020000_phase2_care_rls_policies.sql`).
+
+## Phase 2 Elderly Care & Reminder Architecture
+
+- **Care Modules (`/medications`, `/my-care`):** User-entered medications, typed recurrence schedules (`DAILY`, `MULTIPLE_DAILY`, `WEEKDAYS`, `CUSTOM`) with IANA `ZoneInfo` DST-aware occurrence resolution, adherence logs distinguishing user-recorded `TAKEN`/`SKIPPED` from auto-detected `MISSED`, appointments, follow-ups, and assignable care tasks.
+- **Reminder Engine (`services/api/app/services/reminder_service.py`):** Idempotent key-based reminder generation (`idempotency_key`), bounded retries (`MAX_ATTEMPTS = 3`) with exponential backoff, optional Redis lock guard with graceful in-process fallback, automatic cancellation when resources pause/complete/cancel, and neutral zero-PHI notifications (`"A care reminder needs attention."`, `"No dose has been recorded for this scheduled time."`).

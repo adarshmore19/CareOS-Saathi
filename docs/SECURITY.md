@@ -26,18 +26,18 @@
 
 ## 4. Row Level Security (RLS)
 
-`supabase/migrations/20261215010000_phase1_rls_policies.sql` enables and forces (`FORCE ROW LEVEL SECURITY`) RLS on `profiles`, `elder_profiles`, `user_roles`, `family_memberships`, `caretaker_assignments`, `consent_records`, `invitations`, and `audit_logs`:
+`supabase/migrations/20261215010000_phase1_rls_policies.sql`, `20261216020000_phase2_care_rls_policies.sql`, and `20261217030000_storage_private_buckets.sql` enable and force (`FORCE ROW LEVEL SECURITY`) RLS on all 16 Phase 1 and Phase 2 tables plus private `storage.objects` (`elder-documents` bucket: `public = false`, `10MiB`, PDF/JPEG/PNG/WEBP allowlist):
 
-- Revokes `ALL` privileges from `anon` across `public` tables, and revokes `INSERT`/`UPDATE`/`DELETE` on `user_roles` and `audit_logs` from `authenticated`.
-- Uses `SECURITY DEFINER` predicate helpers (`is_elder_owner`, `has_active_family_membership`, `has_active_caretaker_assignment`, `can_access_elder`, `can_manage_elder_family`, `shares_active_elder_with_user`) with `SET search_path = public, auth` to prevent recursive policy evaluation.
+- Revokes `ALL` privileges from `anon` across `public` tables, revokes client writes on `user_roles`, `audit_logs`, and `reminders`, and limits `notifications` updates strictly to column `read_at` for `recipient_user_id = auth.uid()`.
+- Uses `SECURITY DEFINER` predicate helpers (`is_elder_owner`, `has_active_family_membership`, `has_active_caretaker_assignment`, `can_access_elder`, `can_manage_elder_family`, `can_manage_elder_care`, `is_valid_elder_assignee`, `can_upload_elder_document`, `can_read_elder_document`, `can_delete_elder_document`, `shares_active_elder_with_user`) with `SET search_path = public, auth[, storage]` to prevent recursive policy evaluation.
 - Enforces role-split `elder_profiles` insert checks (`user_id = auth.uid()` only with `ELDER` role; `user_id IS NULL` for `FAMILY` creating a loginless elder) and restricts `family_memberships` and `consent_records` `SELECT` policies so caretakers cannot enumerate family/consent records.
-- **Privileged Backend Access:** FastAPI connects to PostgreSQL using the backend `DATABASE_URL` during onboarding/invitation acceptance to create `user_roles`, `family_memberships`, `caretaker_assignments`, and `audit_logs` only after verifying JWT claims and application authorization rules.
+- **Direct Database Role vs PostgreSQL RLS:** FastAPI's direct PostgreSQL connection typically uses the `postgres` role (which carries `BYPASSRLS` on Supabase), so JWT validation alone does **not** enforce PostgreSQL RLS during backend queries. Backend authorization (`authorization_service.py`) independently verifies every request, while `test_live_postgres_rls_isolation` explicitly switches to `SET LOCAL ROLE authenticated` (`rolbypassrls = false`) to verify PostgreSQL RLS isolation without superuser bypass.
 
 ## 5. Audit Logging & Known Limitations
 
-- `audit_logs` records onboarding, profile updates, elder creation, consent grant/revocation, invitation lifecycle, and relationship approvals/revocations with non-sensitive metadata only.
-- **Known Limitations (Phase 1):**
-  - Live PostgreSQL RLS execution (`services/api/tests/test_rls.py::test_live_postgres_rls_isolation`) requires a running PostgreSQL/Supabase instance (`TEST_RLS_DATABASE_URL`); in environments without Docker/Postgres running, only static SQL policy checks execute.
+- `audit_logs` records identity, relationship, medication, schedule, dose log, appointment, follow-up, care task, and reminder sync events with **non-sensitive metadata only** (no drug names, dosages, instructions, or clinical details in logs, notification previews, or audit JSONB).
+- **Known Limitations (Phase 1 & Phase 2):**
+  - Live PostgreSQL RLS execution (`services/api/tests/test_rls.py::test_live_postgres_rls_isolation`) requires a running PostgreSQL/Supabase instance (`TEST_RLS_DATABASE_URL`); in environments without Docker/Postgres running, only static SQL policy checks execute and live RLS remains **BLOCKED**.
   - Email delivery supports `dev_preview` (`DevInvitationDeliveryService`), `smtp` (`SMTPInvitationDeliveryService` with STARTTLS and bounded retries), and `disabled` (`DisabledEmailDeliveryService`), but live transactional delivery depends on configuring real SMTP/provider credentials in deployment.
   - Live Supabase GoTrue end-to-end signup/login/refresh verification requires a running Supabase stack.
-  - Multi-factor authentication (MFA) and document encryption/OCR are deferred to Phase 2+.
+  - Document OCR/encryption, government schemes, and multi-factor authentication (MFA) are deferred to Phase 3+.

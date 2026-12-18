@@ -82,6 +82,16 @@ test.describe("CareOS Saathi Public, Auth, i18n, and Accessibility E2E", () => {
       "/dashboard/elder",
       "/dashboard/family",
       "/dashboard/caretaker",
+      "/medications",
+      "/my-care",
+      "/family",
+      "/documents",
+      "/schemes",
+      "/applications",
+      "/voice",
+      "/profile",
+      "/settings",
+      "/admin",
     ]) {
       await page.goto(protectedPath);
       await expect(page).toHaveURL(

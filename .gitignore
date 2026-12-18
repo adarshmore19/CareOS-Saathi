@@ -37,6 +37,7 @@ service-account*.json
 # Supabase local CLI artifacts
 supabase/.branches/
 supabase/.temp/
+.local_documents/
 
 # Playwright & test reports
 playwright-report/

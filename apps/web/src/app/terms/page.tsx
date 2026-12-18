@@ -13,11 +13,12 @@ export default function TermsPage() {
       <PublicHeader />
       <main id="main-content" className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <NouveauCard ornate className="space-y-5 p-6 sm:p-8">
-          <h1>Terms of Service (Phase 1 Foundation)</h1>
+          <h1>Terms of Service</h1>
           <p className="text-base text-[#495858]">
-            CareOS Saathi is an assistive coordination tool. It does not replace licensed medical
-            advice, and final eligibility determinations for government benefits are made solely by
-            the relevant government authorities.
+            CareOS Saathi is an assistive coordination tool. It does not diagnose conditions,
+            recommend dosages, or replace licensed medical advice, and final eligibility
+            determinations for government benefits are made solely by the relevant government
+            authorities.
           </p>
           <Button asChild variant="outline">
             <Link href="/">Return home</Link>

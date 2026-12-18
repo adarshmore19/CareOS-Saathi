@@ -9,6 +9,9 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 AppEnvironment = Literal["development", "test", "staging", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 EmailProvider = Literal["dev_preview", "smtp", "disabled"]
+DocumentStorageMode = Literal["local", "supabase"]
+OcrProviderName = Literal["tesseract_local", "disabled"]
+VoiceProviderName = Literal["browser_hybrid", "cloud_unconfigured"]
 
 
 class Settings(BaseSettings):
@@ -19,6 +22,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
+        hide_input_in_errors=True,
     )
 
     app_name: str = Field(default="CareOS Saathi API", min_length=1)
@@ -36,6 +40,11 @@ class Settings(BaseSettings):
     )
     db_pool_size: int = Field(default=5, ge=1, le=50)
     db_max_overflow: int = Field(default=10, ge=0, le=100)
+    db_pool_recycle: int = Field(default=1800, ge=60, le=86400)
+    db_connect_timeout: float = Field(default=10.0, ge=1.0, le=60.0)
+    db_command_timeout: float = Field(default=30.0, ge=1.0, le=300.0)
+    db_statement_cache_size: int = Field(default=0, ge=0, le=1024)
+    db_ssl_require: bool | None = Field(default=None)
     db_echo: bool = Field(default=False)
 
     redis_url: str = Field(default="redis://127.0.0.1:6379/0", min_length=1)
@@ -66,6 +75,13 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = Field(default=True)
     app_base_url: str = Field(default="http://localhost:3000", min_length=1)
 
+    document_storage_mode: DocumentStorageMode = Field(default="local")
+    document_local_dir: str = Field(default=".local_documents", min_length=1)
+    document_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=25 * 1024 * 1024)
+    ocr_provider: OcrProviderName = Field(default="tesseract_local")
+    ocr_tesseract_lang: str = Field(default="eng", min_length=1)
+    voice_provider: VoiceProviderName = Field(default="browser_hybrid")
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | list[str]) -> list[str]:
@@ -84,9 +100,19 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def validate_database_url(cls, value: str) -> str:
-        """Require an async PostgreSQL connection string."""
+        """Require a valid async PostgreSQL URL without leaking credentials on error."""
+        from sqlalchemy.engine import make_url
+
         if not value.startswith(("postgresql+asyncpg://", "postgresql://")):
             raise ValueError("DATABASE_URL must be a PostgreSQL connection URL.")
+        try:
+            parsed = make_url(value)
+        except Exception as exc:
+            raise ValueError(
+                "DATABASE_URL could not be parsed; URL-encode special characters in password."
+            ) from exc
+        if not parsed.host or any(ch.isspace() for ch in parsed.host) or not parsed.database:
+            raise ValueError("DATABASE_URL must specify a valid host and database name.")
         return value
 
     @field_validator("redis_url")

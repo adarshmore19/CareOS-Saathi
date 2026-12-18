@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ElderProfile, ProfileSummary } from "@careos-saathi/shared-types";
 import { ApiClientError } from "@/lib/api-client";
@@ -19,7 +19,12 @@ export interface WorkspaceSessionState {
 
 export function useWorkspaceSession(): WorkspaceSessionState {
   const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
   const { setLanguage } = useLanguage();
+  const setLanguageRef = useRef(setLanguage);
+  setLanguageRef.current = setLanguage;
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -34,7 +39,6 @@ export function useWorkspaceSession(): WorkspaceSessionState {
   useEffect(() => {
     let active = true;
     async function load() {
-      setLoading(true);
       setError(null);
       try {
         const supabase = createSupabaseBrowserClient();
@@ -43,7 +47,7 @@ export function useWorkspaceSession(): WorkspaceSessionState {
         } = await supabase.auth.getSession();
 
         if (!session) {
-          router.replace("/login");
+          routerRef.current.replace("/login");
           return;
         }
         if (!active) return;
@@ -56,17 +60,17 @@ export function useWorkspaceSession(): WorkspaceSessionState {
         if (!active) return;
 
         if (!profileRes.data.onboardingCompleted) {
-          router.replace("/onboarding");
+          routerRef.current.replace("/onboarding");
           return;
         }
 
         setProfile(profileRes.data);
         setElders(eldersRes.data);
-        setLanguage(profileRes.data.preferredLanguage);
+        setLanguageRef.current(profileRes.data.preferredLanguage);
       } catch (err) {
         if (!active) return;
         if (err instanceof ApiClientError && err.status === 404) {
-          router.replace("/onboarding");
+          routerRef.current.replace("/onboarding");
           return;
         }
         setError(
@@ -82,7 +86,7 @@ export function useWorkspaceSession(): WorkspaceSessionState {
     return () => {
       active = false;
     };
-  }, [router, setLanguage, tick]);
+  }, [tick]);
 
   return { loading, error, accessToken, profile, elders, reload };
 }

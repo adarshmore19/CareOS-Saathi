@@ -11,6 +11,7 @@ fi
 
 REQUIRED_VARS=(
   "APP_ENV"
+  "APP_BASE_URL"
   "API_PORT"
   "CORS_ORIGINS"
   "DATABASE_URL"
@@ -28,6 +29,16 @@ REQUIRED_VARS=(
   "NEXT_PUBLIC_SUPABASE_ANON_KEY"
 )
 
+OPTIONAL_VARS=(
+  "SUPABASE_JWKS_URL"
+  "DB_STATEMENT_CACHE_SIZE"
+  "SMTP_HOST"
+)
+
+TEST_ONLY_VARS=(
+  "TEST_RLS_DATABASE_URL"
+)
+
 for var_name in "${REQUIRED_VARS[@]}"; do
   if ! grep -Eq "^${var_name}=" "${ENV_EXAMPLE}"; then
     echo "ERROR: Required variable ${var_name} is missing from .env.example" >&2
@@ -35,10 +46,16 @@ for var_name in "${REQUIRED_VARS[@]}"; do
   fi
 done
 
-if grep -Eq "^NEXT_PUBLIC_.*(SERVICE_ROLE|JWT_SECRET)" "${ENV_EXAMPLE}"; then
+for var_name in "${OPTIONAL_VARS[@]}" "${TEST_ONLY_VARS[@]}"; do
+  if ! grep -Eq "^${var_name}=" "${ENV_EXAMPLE}"; then
+    echo "ERROR: Documented optional/test variable ${var_name} is missing from .env.example" >&2
+    exit 1
+  fi
+done
+
+if grep -Eq "^NEXT_PUBLIC_.*(SERVICE_ROLE|JWT_SECRET|DATABASE_URL|SMTP_PASSWORD)" "${ENV_EXAMPLE}"; then
   echo "ERROR: Sensitive backend secret exposed via NEXT_PUBLIC_ prefix in .env.example" >&2
   exit 1
 fi
 
-echo "OK: .env.example contains all required Phase 0 variables without exposed backend secrets."
-
+echo "OK: .env.example documents required, optional, and test-only hybrid variables safely."

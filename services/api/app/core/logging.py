@@ -23,6 +23,12 @@ _SENSITIVE_KEYS = frozenset(
         "jwt_secret",
         "cookie",
         "set-cookie",
+        "ocr_raw_text",
+        "ocr_text",
+        "raw_text",
+        "extracted_fields",
+        "verified_fields",
+        "document_bytes",
     }
 )
 

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { PRIMARY_NAV_ITEMS } from "@/lib/navigation";
 
-const UPCOMING_IDS = new Set(["my-care", "medications", "documents", "schemes", "applications"]);
+const UPCOMING_IDS = new Set(["documents", "schemes", "applications", "voice"]);
 
 export function UpcomingModulesGrid({ title }: { title?: string }) {
   const { t } = useLanguage();

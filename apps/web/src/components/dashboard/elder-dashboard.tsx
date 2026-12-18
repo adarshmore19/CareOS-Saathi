@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, ShieldCheck, UserCheck } from "lucide-react";
 import type { ConsentRecord } from "@careos-saathi/shared-types";
+import { CareOverviewCards } from "@/components/care/care-overview-cards";
+import { NotificationsPanel } from "@/components/care/notifications-panel";
 import { RelationshipManager } from "@/components/dashboard/relationship-manager";
 import { UpcomingModulesGrid } from "@/components/dashboard/upcoming-modules-grid";
 import {
@@ -15,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useCareSummary } from "@/hooks/use-care-summary";
 import { useWorkspaceSession } from "@/hooks/use-workspace-session";
 import { ApiClientError } from "@/lib/api-client";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -24,6 +27,10 @@ export function ElderDashboard() {
   const { loading, error, accessToken, profile, elders, reload } = useWorkspaceSession();
   const { t } = useLanguage();
   const ownElder = elders.find((e) => e.userId === profile?.id) ?? elders[0] ?? null;
+  const { overview, notifications, unreadCount, refreshCare } = useCareSummary(
+    ownElder?.id,
+    accessToken
+  );
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -133,6 +140,22 @@ export function ElderDashboard() {
 
       {ownElder && accessToken && (
         <>
+          <CareOverviewCards
+            elder={ownElder}
+            overview={overview}
+            accessToken={accessToken}
+            currentUserId={profile?.id}
+            mode="ELDER"
+            onChanged={refreshCare}
+          />
+
+          <NotificationsPanel
+            notifications={notifications}
+            unreadCount={unreadCount}
+            accessToken={accessToken}
+            onUpdated={refreshCare}
+          />
+
           <NouveauCard ornate className="p-6">
             <DecorativeSectionHeading
               eyebrow={t.dashboards.elderProfileEyebrow}

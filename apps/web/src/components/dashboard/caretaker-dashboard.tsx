@@ -2,19 +2,28 @@
 
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, HeartHandshake, KeyRound } from "lucide-react";
+import { CareOverviewCards } from "@/components/care/care-overview-cards";
+import { NotificationsPanel } from "@/components/care/notifications-panel";
 import { UpcomingModulesGrid } from "@/components/dashboard/upcoming-modules-grid";
 import { FloralFrame, NouveauButton, NouveauCard } from "@/components/nouveau";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useCareSummary } from "@/hooks/use-care-summary";
 import { useWorkspaceSession } from "@/hooks/use-workspace-session";
 import { ApiClientError } from "@/lib/api-client";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { identityService } from "@/services/identity.service";
 
 export function CaretakerDashboard() {
-  const { loading, error, accessToken, elders, reload } = useWorkspaceSession();
+  const { loading, error, accessToken, profile, elders, reload } = useWorkspaceSession();
   const { t } = useLanguage();
+  const [selectedElderId, setSelectedElderId] = useState<string | null>(null);
+  const activeElder = elders.find((e) => e.id === selectedElderId) ?? elders[0] ?? null;
+  const { overview, notifications, unreadCount, refreshCare } = useCareSummary(
+    activeElder?.id,
+    accessToken
+  );
   const [inviteToken, setInviteToken] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -104,17 +113,27 @@ export function CaretakerDashboard() {
           ) : (
             <ul className="space-y-3">
               {elders.map((elder) => (
-                <li key={elder.id} className="rounded-xl border border-[#d6ceb0] bg-[#fffff0] p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-lg font-bold text-[#1c2526]">{elder.fullName}</p>
-                      <p className="text-sm text-[#495858]">
-                        {t.onboarding.languageLabel}: {elder.preferredLanguage.toUpperCase()}
-                        {elder.phone ? ` · ${elder.phone}` : ""}
-                      </p>
+                <li key={elder.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedElderId(elder.id)}
+                    className={`w-full rounded-xl border p-4 text-left transition-colors ${
+                      activeElder?.id === elder.id
+                        ? "border-[#008080] bg-[#e6f3f2] ring-2 ring-[#008080]"
+                        : "border-[#d6ceb0] bg-[#fffff0]"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-lg font-bold text-[#1c2526]">{elder.fullName}</p>
+                        <p className="text-sm text-[#495858]">
+                          {t.onboarding.languageLabel}: {elder.preferredLanguage.toUpperCase()}
+                          {elder.phone ? ` · ${elder.phone}` : ""}
+                        </p>
+                      </div>
+                      <Badge variant="success">{elder.permissionLevel ?? "ACTIVE"}</Badge>
                     </div>
-                    <Badge variant="success">{elder.permissionLevel ?? "ACTIVE"}</Badge>
-                  </div>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -143,6 +162,25 @@ export function CaretakerDashboard() {
           </form>
         </NouveauCard>
       </div>
+
+      {activeElder && accessToken && (
+        <>
+          <CareOverviewCards
+            elder={activeElder}
+            overview={overview}
+            accessToken={accessToken}
+            currentUserId={profile?.id}
+            mode="CARETAKER"
+            onChanged={refreshCare}
+          />
+          <NotificationsPanel
+            notifications={notifications}
+            unreadCount={unreadCount}
+            accessToken={accessToken}
+            onUpdated={refreshCare}
+          />
+        </>
+      )}
 
       <UpcomingModulesGrid title={t.dashboards.upcomingModules} />
     </div>

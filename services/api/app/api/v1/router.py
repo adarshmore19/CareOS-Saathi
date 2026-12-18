@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.deps import get_app_settings
 from app.api.v1.endpoints import (
+    admin,
     applications,
     auth,
     care,
@@ -15,6 +16,7 @@ from app.api.v1.endpoints import (
     notifications,
     profiles,
     schemes,
+    voice,
 )
 from app.core.config import Settings
 from app.schemas.common import ApiEnvelope
@@ -47,6 +49,8 @@ def create_v1_router() -> APIRouter:
         schemes.router,
         applications.router,
         notifications.router,
+        voice.router,
+        admin.router,
     ):
         router.include_router(domain_router)
 

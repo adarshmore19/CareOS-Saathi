@@ -20,6 +20,14 @@ describe("Public Landing Page & Translations", () => {
     expect(screen.getAllByRole("link", { name: /Get started/i }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("link", { name: /Discover how it works/i })).toBeInTheDocument();
 
+    expect(
+      screen.getByRole("heading", { name: "Current workspace capabilities" })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Active").length).toBe(4);
+    expect(screen.getByText("Active · Hybrid")).toBeInTheDocument();
+    expect(screen.getAllByText("Available").length).toBe(5);
+    expect(screen.queryByText(/Upcoming · Phase/i)).not.toBeInTheDocument();
+
     expect(screen.getByRole("heading", { name: "Elders" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Families" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Caretakers" })).toBeInTheDocument();

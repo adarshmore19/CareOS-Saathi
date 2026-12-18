@@ -5,10 +5,11 @@ from logging.config import fileConfig
 
 from alembic import context
 from app.core.config import get_settings
+from app.core.database import is_transaction_pooler_url, prepare_asyncpg_connection
 from app.models import Base
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import create_async_engine
 
 config = context.config
 
@@ -70,13 +71,18 @@ def do_run_migrations(connection: Connection) -> None:
 
 async def run_async_migrations() -> None:
     """Create an async engine and run migrations inside run_sync."""
-    configuration = config.get_section(config.config_ini_section, {})
-    configuration["sqlalchemy.url"] = _get_database_url()
+    settings = get_settings()
+    if is_transaction_pooler_url(settings.database_url):
+        raise RuntimeError(
+            "Alembic migrations must use Supabase Direct (port 5432) or Session Pooler (5432), "
+            "not Transaction Pooler (port 6543)."
+        )
 
-    connectable = async_engine_from_config(
-        configuration,
-        prefix="sqlalchemy.",
+    clean_url, connect_args = prepare_asyncpg_connection(settings)
+    connectable = create_async_engine(
+        clean_url,
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
 
     async with connectable.connect() as connection:

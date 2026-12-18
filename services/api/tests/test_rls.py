@@ -10,14 +10,25 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RLS_SQL_PATH = REPO_ROOT / "supabase" / "migrations" / "20261215010000_phase1_rls_policies.sql"
+PHASE2_RLS_SQL_PATH = (
+    REPO_ROOT / "supabase" / "migrations" / "20261216020000_phase2_care_rls_policies.sql"
+)
+STORAGE_SQL_PATH = (
+    REPO_ROOT / "supabase" / "migrations" / "20261217030000_storage_private_buckets.sql"
+)
+PHASE3_RLS_SQL_PATH = (
+    REPO_ROOT / "supabase" / "migrations" / "20261218040000_phase3_modules_rls.sql"
+)
 
 
-def test_rls_migration_covers_all_phase1_tables_and_prevents_role_escalation() -> None:
-    """Verify SQL RLS migration enables/forces RLS and restricts role & audit table writes."""
+def test_rls_migration_covers_all_phase1_and_phase2_tables() -> None:
+    """Verify SQL RLS migrations enable/force RLS and restrict writes across Phase 1 & Phase 2."""
     assert RLS_SQL_PATH.is_file()
+    assert PHASE2_RLS_SQL_PATH.is_file()
     sql = RLS_SQL_PATH.read_text(encoding="utf-8")
+    phase2_sql = PHASE2_RLS_SQL_PATH.read_text(encoding="utf-8")
 
-    protected_tables = (
+    protected_phase1_tables = (
         "public.profiles",
         "public.elder_profiles",
         "public.user_roles",
@@ -27,7 +38,7 @@ def test_rls_migration_covers_all_phase1_tables_and_prevents_role_escalation() -
         "public.invitations",
         "public.audit_logs",
     )
-    for table in protected_tables:
+    for table in protected_phase1_tables:
         assert f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;" in sql
         assert f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY;" in sql
         assert f"REVOKE ALL ON {table} FROM anon;" in sql
@@ -36,6 +47,56 @@ def test_rls_migration_covers_all_phase1_tables_and_prevents_role_escalation() -
     assert "REVOKE INSERT, UPDATE, DELETE ON public.audit_logs FROM authenticated;" in sql
     assert "SET search_path = public, auth" in sql
     assert "CREATE POLICY user_roles_select_own" in sql
+
+    protected_phase2_tables = (
+        "public.medications",
+        "public.medication_schedules",
+        "public.medication_logs",
+        "public.appointments",
+        "public.health_followups",
+        "public.care_tasks",
+        "public.reminders",
+        "public.notifications",
+    )
+    for table in protected_phase2_tables:
+        assert f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;" in phase2_sql
+        assert f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY;" in phase2_sql
+        assert f"REVOKE ALL ON {table} FROM anon;" in phase2_sql
+
+    assert "REVOKE INSERT, UPDATE, DELETE ON public.reminders FROM authenticated;" in phase2_sql
+    assert "REVOKE INSERT, UPDATE, DELETE ON public.notifications FROM authenticated;" in phase2_sql
+    assert "GRANT SELECT, UPDATE (read_at) ON public.notifications TO authenticated;" in phase2_sql
+    assert "SET search_path = public, auth" in phase2_sql
+
+    assert STORAGE_SQL_PATH.is_file()
+    storage_sql = STORAGE_SQL_PATH.read_text(encoding="utf-8")
+    assert "'elder-documents'" in storage_sql
+    assert "false" in storage_sql
+    assert "10485760" in storage_sql
+    assert "application/pdf" in storage_sql
+    assert "ON storage.objects" in storage_sql
+    assert "can_delete_elder_document" in storage_sql
+
+    assert PHASE3_RLS_SQL_PATH.is_file()
+    phase3_sql = PHASE3_RLS_SQL_PATH.read_text(encoding="utf-8")
+    protected_phase3_tables = (
+        "public.notification_preferences",
+        "public.documents",
+        "public.document_history",
+        "public.government_schemes",
+        "public.saved_schemes",
+        "public.eligibility_evaluations",
+        "public.benefit_applications",
+        "public.application_documents",
+        "public.application_status_history",
+    )
+    for table in protected_phase3_tables:
+        assert f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;" in phase3_sql
+        assert f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY;" in phase3_sql
+    assert "REVOKE ALL ON TABLE" in phase3_sql
+    assert "SET search_path = public, auth" in phase3_sql
+    assert "public.is_app_admin()" in phase3_sql
+    assert "AND role IN ('ELDER', 'FAMILY', 'CARETAKER')" in phase3_sql
 
 
 async def test_live_postgres_rls_isolation() -> None:
@@ -60,6 +121,12 @@ async def test_live_postgres_rls_isolation() -> None:
     async def as_user(user_id: str, coro_fn):  # type: ignore[no-untyped-def]
         async with conn.transaction():
             await conn.execute("SET LOCAL ROLE authenticated;")
+            role_check = await conn.fetchrow(
+                "SELECT current_user, rolbypassrls FROM pg_roles WHERE rolname = current_user"
+            )
+            assert role_check is not None
+            assert role_check["current_user"] == "authenticated"
+            assert role_check["rolbypassrls"] is False
             await conn.execute(
                 "SELECT set_config('request.jwt.claims', $1, true);",
                 json.dumps({"sub": user_id, "role": "authenticated"}),
@@ -167,6 +234,172 @@ async def test_live_postgres_rls_isolation() -> None:
         )
         assert updated == "UPDATE 0"
 
+        # Phase 2 RLS checks: medications, reminders write block, and recipient-scoped notifications
+        med_a_id = str(uuid4())
+        await conn.execute(
+            "INSERT INTO public.medications "
+            "(id, elder_id, name, dosage, start_date, status, created_by_user_id) "
+            "VALUES ($1::uuid, $2::uuid, 'RLS Test Med', '5mg', CURRENT_DATE, 'ACTIVE', $3::uuid)",
+            med_a_id,
+            ids["elder_a"],
+            ids["elder_a_user"],
+        )
+        assert (
+            len(
+                await as_user(
+                    ids["family_a"],
+                    lambda: conn.fetch(
+                        "SELECT id FROM public.medications WHERE id = $1::uuid", med_a_id
+                    ),
+                )
+            )
+            == 1
+        )
+        assert (
+            await as_user(
+                ids["family_b"],
+                lambda: conn.fetch(
+                    "SELECT id FROM public.medications WHERE id = $1::uuid", med_a_id
+                ),
+            )
+            == []
+        )
+        with pytest.raises(asyncpg.PostgresError):
+            await as_user(
+                ids["stranger"],
+                lambda: conn.execute(
+                    "INSERT INTO public.reminders "
+                    "(id, elder_id, reminder_type, related_resource_type, related_resource_id, "
+                    "scheduled_for, idempotency_key) "
+                    "VALUES ($1::uuid, $2::uuid, 'CARE_TASK', 'care_task', $1::uuid, now(), $3)",
+                    str(uuid4()),
+                    ids["elder_a"],
+                    f"rls-{uuid4()}",
+                ),
+            )
+
+        # Private Supabase Storage RLS check (storage.objects) wrapped in rollback tx
+        # so Supabase's protect_delete trigger never blocks test cleanup.
+        storage_obj_id = str(uuid4())
+        doc_path = f"{ids['elder_a']}/doc-1/test.pdf"
+        storage_tx = conn.transaction()
+        await storage_tx.start()
+        try:
+            await as_user(
+                ids["family_a"],
+                lambda: conn.execute(
+                    "INSERT INTO storage.objects (id, bucket_id, name, owner) "
+                    "VALUES ($1::uuid, 'elder-documents', $2, $3::uuid)",
+                    storage_obj_id,
+                    doc_path,
+                    ids["family_a"],
+                ),
+            )
+            assert (
+                len(
+                    await as_user(
+                        ids["caretaker_a"],
+                        lambda: conn.fetch(
+                            "SELECT id FROM storage.objects WHERE id = $1::uuid", storage_obj_id
+                        ),
+                    )
+                )
+                == 1
+            )
+            assert (
+                await as_user(
+                    ids["family_b"],
+                    lambda: conn.fetch(
+                        "SELECT id FROM storage.objects WHERE id = $1::uuid", storage_obj_id
+                    ),
+                )
+                == []
+            )
+            assert (
+                await as_user(
+                    ids["caretaker_a"],
+                    lambda: conn.fetchval("SELECT public.can_delete_elder_document($1)", doc_path),
+                )
+                is False
+            )
+            assert (
+                await as_user(
+                    ids["family_a"],
+                    lambda: conn.fetchval("SELECT public.can_delete_elder_document($1)", doc_path),
+                )
+                is False
+            )
+            assert (
+                await as_user(
+                    ids["elder_a_user"],
+                    lambda: conn.fetchval("SELECT public.can_delete_elder_document($1)", doc_path),
+                )
+                is True
+            )
+        finally:
+            await storage_tx.rollback()
+
+        # Phase 3 RLS checks: documents, user_roles ADMIN self-escalation, schemes governance
+        doc_a_id = str(uuid4())
+        await as_user(
+            ids["family_a"],
+            lambda: conn.execute(
+                "INSERT INTO public.documents "
+                "(id, elder_id, uploaded_by_user_id, title, category, file_name, mime_type, "
+                "file_size_bytes, storage_path, sha256_checksum, ocr_extracted_fields, "
+                "verified_fields) "
+                "VALUES ($1::uuid, $2::uuid, $3::uuid, 'Aadhaar', 'AADHAAR', 'a.pdf', "
+                "'application/pdf', 120, $4, 'abc', '{}'::jsonb, '{}'::jsonb)",
+                doc_a_id,
+                ids["elder_a"],
+                ids["family_a"],
+                f"{ids['elder_a']}/{doc_a_id}/a.pdf",
+            ),
+        )
+        assert (
+            len(
+                await as_user(
+                    ids["caretaker_a"],
+                    lambda: conn.fetch(
+                        "SELECT id FROM public.documents WHERE id = $1::uuid", doc_a_id
+                    ),
+                )
+            )
+            == 1
+        )
+        assert (
+            await as_user(
+                ids["family_b"],
+                lambda: conn.fetch("SELECT id FROM public.documents WHERE id = $1::uuid", doc_a_id),
+            )
+            == []
+        )
+        # Authenticated non-admin cannot self-assign ADMIN or write government_schemes
+        with pytest.raises(asyncpg.PostgresError):
+            await as_user(
+                ids["stranger"],
+                lambda: conn.execute(
+                    "INSERT INTO public.user_roles (id, user_id, role) "
+                    "VALUES ($1::uuid, $2::uuid, 'ADMIN')",
+                    str(uuid4()),
+                    ids["stranger"],
+                ),
+            )
+        with pytest.raises(asyncpg.PostgresError):
+            await as_user(
+                ids["stranger"],
+                lambda: conn.execute(
+                    "INSERT INTO public.government_schemes "
+                    "(id, slug, title, authority, authority_level, category, description, "
+                    "benefits_summary, application_process, official_source_url, "
+                    "required_document_categories, eligibility_rules) "
+                    "VALUES ($1::uuid, 'unauth-scheme', 'Fake', 'Auth', 'STATE', 'PENSION', "
+                    "'Desc text here', 'Benefit', 'Process', 'https://example.gov.in', "
+                    "'[]'::jsonb, '[]'::jsonb)",
+                    str(uuid4()),
+                ),
+            )
+
         # Revocation removes access immediately
         await conn.execute(
             "UPDATE public.family_memberships SET status = 'REVOKED' WHERE id = $1::uuid", fm_a_id
@@ -175,6 +408,22 @@ async def test_live_postgres_rls_isolation() -> None:
             "UPDATE public.caretaker_assignments "
             "SET status = 'REVOKED', revoked_at = now() WHERE id = $1::uuid",
             ca_a_id,
+        )
+        assert (
+            await as_user(
+                ids["family_a"],
+                lambda: conn.fetch("SELECT id FROM public.documents WHERE id = $1::uuid", doc_a_id),
+            )
+            == []
+        )
+        assert (
+            await as_user(
+                ids["family_a"],
+                lambda: conn.fetch(
+                    "SELECT id FROM public.medications WHERE id = $1::uuid", med_a_id
+                ),
+            )
+            == []
         )
         assert (
             await as_user(

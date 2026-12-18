@@ -10,6 +10,7 @@ from app.schemas.common import BaseSchema
 
 SupportedLanguage = Literal["en", "hi", "mr"]
 AssignableRole = Literal["ELDER", "FAMILY", "CARETAKER"]
+ProfileRole = Literal["ELDER", "FAMILY", "CARETAKER", "ADMIN"]
 FamilyPermissionLevel = Literal["VIEW_ONLY", "CARE_MANAGER", "FULL_GUARDIAN"]
 CaretakerPermissionLevel = Literal["VIEW_ONLY", "CARE_ASSISTANT"]
 MembershipStatus = Literal["PENDING", "ACTIVE", "REVOKED"]
@@ -27,7 +28,7 @@ class ProfileResponse(BaseSchema):
     preferred_language: SupportedLanguage
     avatar_url: str | None = None
     onboarding_completed: bool
-    roles: list[AssignableRole]
+    roles: list[ProfileRole]
     created_at: datetime
     updated_at: datetime
 

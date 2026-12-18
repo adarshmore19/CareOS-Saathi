@@ -4,8 +4,12 @@ import {
   HeartHandshake,
   Home,
   Landmark,
+  Mic,
   Pill,
+  Settings,
+  ShieldCheck,
   UserCheck,
+  UserCog,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -21,5 +25,9 @@ export const NAV_SECTION_ICONS: Record<NavSectionId, LucideIcon> = {
   documents: FileText,
   schemes: Landmark,
   applications: ClipboardCheck,
+  voice: Mic,
   family: Users,
+  profile: UserCog,
+  settings: Settings,
+  admin: ShieldCheck,
 };

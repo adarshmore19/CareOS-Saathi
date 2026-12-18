@@ -2,8 +2,9 @@
 
 **CareOS Saathi** is a voice-first elderly care and government benefits assistance platform built to help older adults and their families coordinate healthcare, documents, and public-benefit eligibility across **English, Hindi, and Marathi**.
 
-> **Current Stage:** Phase 1 — Identity, Art Nouveau Florido Design System, Public Website, Authentication, Onboarding & Access Control.
-> Phase 2+ clinical, medication, document OCR, and scheme workflows remain clearly marked placeholders.
+> **Current Status:** **MVP Functionally Complete & Supabase Cloud Integrated** (Phases 0–2 + Hybrid Infrastructure + Modules A–G: Document Vault & OCR, Verified Government Schemes, Explainable Eligibility Engine, Guided Applications, Multilingual Voice Assistant, Notification Preferences, Care Circle, Profile/Settings, and Admin Governance).
+> **Verified Live on Supabase Cloud:** Schema (`25/25` tables, Alembic `20261218_0003`), PostgreSQL `FORCE ROW LEVEL SECURITY` (`25/25` tables + 7-identity live RLS isolation), GoTrue Auth (`ES256` JWKS verification), private Storage (`elder-documents`), and verified scheme seeding (`7` schemes).
+> **Remaining Local Operational Blocker:** Native `valkey-server` is not installed on this machine (`/health/ready` accurately reports `database: ok`, `redis: unavailable` `503`). Rotate development credentials before real deployment.
 
 ---
 
@@ -22,7 +23,7 @@
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Frontend**            | Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, shadcn/ui, Lucide Icons, React Hook Form, Zod, `@supabase/ssr`, `@fontsource/quattrocento`, `@fontsource/jetbrains-mono` |
 | **Backend**             | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.x (async), `asyncpg`, Alembic, `pyjwt[crypto]`, `structlog`, `redis-py`                                                                           |
-| **Database & Platform** | PostgreSQL (via Supabase CLI), Supabase Auth, Supabase Storage (Phase 2+), Row Level Security (RLS), Redis 7                                                                                      |
+| **Database & Platform** | Hosted Supabase Cloud (PostgreSQL, Auth, RLS, private Storage), native local Valkey (`redis://127.0.0.1:6379/0`), optional Docker Compose                                                         |
 | **Testing & Quality**   | Pytest, HTTPX, `aiosqlite`, Vitest, Testing Library, Playwright, Ruff, ESLint, Prettier, GitHub Actions                                                                                           |
 | **Package Management**  | `pnpm` (JavaScript workspace), `uv` (Python backend)                                                                                                                                              |
 
@@ -32,17 +33,20 @@
 
 - **Public Web:** `/`, `/privacy`, `/terms`, `/accessibility`
 - **Authentication:** `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/auth/callback`
-- **Protected Workspaces:** `/onboarding`, `/dashboard`, `/dashboard/elder`, `/dashboard/family`, `/dashboard/caretaker`
-- **Phase 2+ Placeholders:** `/my-care`, `/medications`, `/documents`, `/schemes`, `/applications`, `/family`
-- **Backend API:** `/health`, `/health/ready`, `/api/v1`, `/api/v1/auth/*`, `/api/v1/profiles/*`, `/api/v1/elders/*`, `/api/v1/invitations/*`
+- **Protected Workspaces:** `/onboarding`, `/dashboard`, `/dashboard/elder`, `/dashboard/family`, `/dashboard/caretaker`, `/medications`, `/my-care`, `/family`, `/documents`, `/schemes`, `/applications`, `/voice`, `/profile`, `/settings`, `/admin`
+- **Backend API:** `/health`, `/health/ready`, `/api/v1`, `/api/v1/auth/*`, `/api/v1/profiles/*`, `/api/v1/elders/*`, `/api/v1/elders/{elder_id}/medications*`, `/api/v1/elders/{elder_id}/appointments*`, `/api/v1/elders/{elder_id}/followups*`, `/api/v1/elders/{elder_id}/care-tasks*`, `/api/v1/elders/{elder_id}/reminders*`, `/api/v1/elders/{elder_id}/documents*`, `/api/v1/schemes*`, `/api/v1/elders/{elder_id}/schemes/{scheme_id}/evaluate`, `/api/v1/elders/{elder_id}/applications*`, `/api/v1/notifications*`, `/api/v1/voice/*`, `/api/v1/admin/*`, `/api/v1/invitations/*`
 
 For deeper details, see:
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [docs/DATABASE.md](docs/DATABASE.md)
-- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
-- [docs/SECURITY.md](docs/SECURITY.md)
-- [docs/API.md](docs/API.md)
+- [docs/FINAL_ARCHITECTURE.md](docs/FINAL_ARCHITECTURE.md)
+- [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md)
+- [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
+- [docs/SECURITY_VERIFICATION.md](docs/SECURITY_VERIFICATION.md)
+- [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md)
+- [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)
+- [docs/API_REFERENCE.md](docs/API_REFERENCE.md)
+- [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)
+- [docs/FINAL_IMPLEMENTATION_REPORT.md](docs/FINAL_IMPLEMENTATION_REPORT.md)
 
 ---
 
@@ -50,36 +54,36 @@ For deeper details, see:
 
 - **Node.js** `>= 20` and **pnpm** `10.11.0`
 - **Python** `3.12` and **uv** (`>= 0.6`)
-- **Docker** and **Docker Compose** (required for Redis, containerized dev, and Supabase local CLI)
-- **Supabase CLI** (`npx supabase` or globally installed)
+- **Dedicated Supabase Cloud Project** (for hosted PostgreSQL, Auth, RLS, and Storage) + **Supabase CLI** (`npx supabase`)
+- **Native Valkey** on CachyOS (`valkey` package, listening on `127.0.0.1:6379`)
+- **Docker** (strictly optional for containerized builds/CI validation, not required for daily dev)
 
 ---
 
-## Installation & Environment Setup
+## Installation & Hybrid Development Setup
 
-1. **Copy environment template:**
+1. **Copy environment template & configure hosted Supabase credentials:**
    ```bash
    cp .env.example .env
    ```
-2. **Install dependencies:**
+2. **Install dependencies natively:**
    ```bash
    make setup
    ```
-3. **Start Supabase local stack & Redis:**
+3. **Start native local Valkey (optional fallback active if stopped):**
    ```bash
-   make supabase-start
-   make supabase-status   # Copy ANON_KEY, SERVICE_ROLE_KEY, and JWT_SECRET into .env
-   docker compose up -d redis
+   sudo systemctl enable --now valkey
    ```
-4. **Apply backend database migrations & RLS policies:**
+4. **Apply hosted Alembic schema & Supabase RLS/Storage migrations:**
    ```bash
-   cd services/api && uv run alembic upgrade head
-   # Apply supabase/migrations/20261215010000_phase1_rls_policies.sql against local PostgreSQL
+   make db-upgrade
+   make supabase-link SUPABASE_PROJECT_REF=<project-ref>
+   make supabase-db-push
+   make db-check
    ```
-5. **Start the FastAPI backend and Next.js frontend:**
+5. **Start native Next.js & FastAPI servers without Docker:**
    ```bash
-   make dev-api   # http://localhost:8000
-   make dev-web   # http://localhost:3000
+   make dev       # Runs FastAPI (:8000) + Next.js (:3000) natively
    ```
 
 ---
@@ -101,4 +105,4 @@ To execute live PostgreSQL RLS verification (`services/api/tests/test_rls.py`), 
 
 To configure invitation email delivery, leave `EMAIL_PROVIDER=dev_preview` for local development or set `EMAIL_PROVIDER=smtp` alongside `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `APP_BASE_URL` (documented in `.env.example`).
 
-For remediation audit details and verification evidence, see [docs/REMEDIATION_AUDIT.md](docs/REMEDIATION_AUDIT.md) and [docs/PHASE_0_1_REMEDIATION_REPORT.md](docs/PHASE_0_1_REMEDIATION_REPORT.md).
+For hybrid infrastructure setup, remediation, and verification reports, see [docs/HYBRID_INFRASTRUCTURE_GUIDE.md](docs/HYBRID_INFRASTRUCTURE_GUIDE.md), [docs/HYBRID_MIGRATION_REPORT.md](docs/HYBRID_MIGRATION_REPORT.md), [docs/PHASE_2_IMPLEMENTATION_REPORT.md](docs/PHASE_2_IMPLEMENTATION_REPORT.md), and [docs/FINAL_LIVE_VERIFICATION_REPORT.md](docs/FINAL_LIVE_VERIFICATION_REPORT.md).

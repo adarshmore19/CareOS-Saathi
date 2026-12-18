@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, KeyRound, Plus, Send, Users } from "lucide-react";
+import { CareOverviewCards } from "@/components/care/care-overview-cards";
+import { NotificationsPanel } from "@/components/care/notifications-panel";
 import { RelationshipManager } from "@/components/dashboard/relationship-manager";
 import { UpcomingModulesGrid } from "@/components/dashboard/upcoming-modules-grid";
 import { FloralFrame, NouveauButton, NouveauCard } from "@/components/nouveau";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useCareSummary } from "@/hooks/use-care-summary";
 import { useWorkspaceSession } from "@/hooks/use-workspace-session";
 import { ApiClientError } from "@/lib/api-client";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -29,6 +32,10 @@ export function FamilyDashboard() {
   const [submitting, setSubmitting] = useState(false);
 
   const activeElder = elders.find((e) => e.id === selectedElderId) ?? elders[0] ?? null;
+  const { overview, notifications, unreadCount, refreshCare } = useCareSummary(
+    activeElder?.id,
+    accessToken
+  );
 
   async function handleCreateElder(e: React.FormEvent) {
     e.preventDefault();
@@ -186,12 +193,28 @@ export function FamilyDashboard() {
       </NouveauCard>
 
       {activeElder && accessToken && (
-        <RelationshipManager
-          elderId={activeElder.id}
-          accessToken={accessToken}
-          canManageFamily={activeElder.permissions?.includes("MANAGE_FAMILY") ?? false}
-          canManageCare={activeElder.permissions?.includes("MANAGE_CARE") ?? false}
-        />
+        <>
+          <CareOverviewCards
+            elder={activeElder}
+            overview={overview}
+            accessToken={accessToken}
+            currentUserId={profile?.id}
+            mode="FAMILY"
+            onChanged={refreshCare}
+          />
+          <NotificationsPanel
+            notifications={notifications}
+            unreadCount={unreadCount}
+            accessToken={accessToken}
+            onUpdated={refreshCare}
+          />
+          <RelationshipManager
+            elderId={activeElder.id}
+            accessToken={accessToken}
+            canManageFamily={activeElder.permissions?.includes("MANAGE_FAMILY") ?? false}
+            canManageCare={activeElder.permissions?.includes("MANAGE_CARE") ?? false}
+          />
+        </>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">

@@ -13,21 +13,25 @@ export default function PrivacyPage() {
       <PublicHeader />
       <main id="main-content" className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <NouveauCard ornate className="space-y-5 p-6 sm:p-8">
-          <h1>Privacy Policy (Phase 1 Foundation)</h1>
+          <h1>Privacy Policy</h1>
           <p className="text-base text-[#495858]">
-            CareOS Saathi minimizes personal data collection. In Phase 1, we store only account
-            identity fields, optional elder profile demographics, relationship permissions, consent
-            records, and security audit metadata.
+            CareOS Saathi minimizes personal data collection. We store account identity fields,
+            elder care profiles, relationship permissions, consent records, care schedules, uploaded
+            documents, and non-PHI security audit metadata strictly under authorized access rules.
           </p>
           <ul className="list-disc space-y-2 pl-6 text-base text-[#1c2526]">
             <li>
-              Access to an elder profile requires active ownership, family membership, or caretaker
-              assignment.
+              Access to an elder profile, care logs, and documents requires active ownership,
+              authorized family membership, or an active caretaker assignment.
             </li>
             <li>
-              Revoking a relationship or consent record terminates associated access immediately.
+              Revoking a relationship or consent record terminates associated access immediately via
+              backend checks and PostgreSQL Row Level Security.
             </li>
-            <li>No medical prescriptions or identity documents are processed in Phase 1.</li>
+            <li>
+              Uploaded documents reside in private buckets (`elder-documents`) and OCR extraction
+              requires manual user review before confirmation.
+            </li>
           </ul>
           <Button asChild variant="outline">
             <Link href="/">Return home</Link>

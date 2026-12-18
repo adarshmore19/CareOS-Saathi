@@ -8,7 +8,11 @@ export type NavSectionId =
   | "documents"
   | "schemes"
   | "applications"
-  | "family";
+  | "family"
+  | "voice"
+  | "profile"
+  | "settings"
+  | "admin";
 
 export interface NavItem {
   id: NavSectionId;
@@ -22,7 +26,11 @@ export interface NavItem {
     | "documents"
     | "schemes"
     | "applications"
-    | "careCircleInfo";
+    | "careCircleInfo"
+    | "voiceAssistant"
+    | "profile"
+    | "settings"
+    | "admin";
   label: string;
   href: string;
   description: string;
@@ -36,7 +44,7 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
     label: "Overview",
     href: "/dashboard",
     description: "Role workspace router and account summary.",
-    plannedPhase: "Phase 1",
+    plannedPhase: "Active",
   },
   {
     id: "elder-dashboard",
@@ -44,7 +52,7 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
     label: "Elder Workspace",
     href: "/dashboard/elder",
     description: "Personal profile, care circle, and consent controls.",
-    plannedPhase: "Phase 1",
+    plannedPhase: "Active",
   },
   {
     id: "family-dashboard",
@@ -52,7 +60,7 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
     label: "Family Workspace",
     href: "/dashboard/family",
     description: "Connected elders, elder profile creation, and invitations.",
-    plannedPhase: "Phase 1",
+    plannedPhase: "Active",
   },
   {
     id: "caretaker-dashboard",
@@ -60,7 +68,7 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
     label: "Caretaker Workspace",
     href: "/dashboard/caretaker",
     description: "Assigned elders and invitation acceptance.",
-    plannedPhase: "Phase 1",
+    plannedPhase: "Active",
   },
   {
     id: "my-care",
@@ -68,7 +76,7 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
     label: "My Care",
     href: "/my-care",
     description: "Elder care plans, daily check-ins, and follow-up schedules.",
-    plannedPhase: "Phase 2",
+    plannedPhase: "Active",
   },
   {
     id: "medications",
@@ -76,31 +84,39 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
     label: "Medications",
     href: "/medications",
     description: "Prescription schedules, reminders, and adherence tracking.",
-    plannedPhase: "Phase 2",
+    plannedPhase: "Active",
   },
   {
     id: "documents",
     labelKey: "documents",
     label: "Documents",
     href: "/documents",
-    description: "Encrypted storage for identity and supporting benefit records.",
-    plannedPhase: "Phase 2",
+    description: "Private document vault with OCR extraction and expiry alerts.",
+    plannedPhase: "Active",
   },
   {
     id: "schemes",
     labelKey: "schemes",
     label: "Government Schemes",
     href: "/schemes",
-    description: "Eligibility rules and missing-document discovery across welfare programs.",
-    plannedPhase: "Phase 3",
+    description: "Verified scheme catalog, comparison, and explainable eligibility checks.",
+    plannedPhase: "Active",
   },
   {
     id: "applications",
     labelKey: "applications",
     label: "Applications",
     href: "/applications",
-    description: "Benefit application submission tracking and renewal alerts.",
-    plannedPhase: "Phase 3",
+    description: "Guided benefit application workflow, document attachment, and status tracking.",
+    plannedPhase: "Active",
+  },
+  {
+    id: "voice",
+    labelKey: "voiceAssistant",
+    label: "Voice Assistant",
+    href: "/voice",
+    description: "Multilingual voice commands across Marathi, Hindi, and English.",
+    plannedPhase: "Active",
   },
   {
     id: "family",
@@ -108,7 +124,31 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
     label: "Care Circle Info",
     href: "/family",
     description: "Shared coordination overview across elders, family, and caretakers.",
-    plannedPhase: "Phase 1–2",
+    plannedPhase: "Active",
+  },
+  {
+    id: "profile",
+    labelKey: "profile",
+    label: "Profile",
+    href: "/profile",
+    description: "Account identity, roles, and preferred communication language.",
+    plannedPhase: "Active",
+  },
+  {
+    id: "settings",
+    labelKey: "settings",
+    label: "Settings",
+    href: "/settings",
+    description: "Reminder preferences, quiet hours, and accessibility controls.",
+    plannedPhase: "Active",
+  },
+  {
+    id: "admin",
+    labelKey: "admin",
+    label: "Admin",
+    href: "/admin",
+    description: "Restricted scheme governance, system overview, and audit log review.",
+    plannedPhase: "Admin",
   },
 ] as const;
 

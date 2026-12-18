@@ -19,6 +19,7 @@ export function DashboardRouter() {
       if (onlyRole === "ELDER") router.replace("/dashboard/elder");
       if (onlyRole === "FAMILY") router.replace("/dashboard/family");
       if (onlyRole === "CARETAKER") router.replace("/dashboard/caretaker");
+      if (onlyRole === "ADMIN") router.replace("/admin");
     }
   }, [loading, profile, router]);
 
@@ -65,6 +66,11 @@ export function DashboardRouter() {
         {profile?.roles.includes("CARETAKER") && (
           <NouveauButton asChild variant="outline">
             <Link href="/dashboard/caretaker">{t.nav.caretakerWorkspace}</Link>
+          </NouveauButton>
+        )}
+        {profile?.roles.includes("ADMIN") && (
+          <NouveauButton asChild variant="outline">
+            <Link href="/admin">{t.nav.admin}</Link>
           </NouveauButton>
         )}
       </div>

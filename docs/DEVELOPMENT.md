@@ -10,20 +10,23 @@
    ```bash
    cp .env.example .env
    ```
-   By default in local development, `EMAIL_PROVIDER=dev_preview` keeps invitation tokens local without external SMTP credentials (`EMAIL_PROVIDER=smtp` + `SMTP_*` enables real SMTP delivery; `production` blocks `dev_preview`).
-3. **Start infrastructure:**
+   Fill in your dedicated development Supabase Cloud project credentials (`DATABASE_URL` with URL-encoded password, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). By default, `EMAIL_PROVIDER=dev_preview` keeps invitation tokens local (`EMAIL_PROVIDER=smtp` enables real SMTP; `production` blocks `dev_preview`), and `REDIS_URL=redis://127.0.0.1:6379/0` targets native local Valkey.
+3. **Start native local Valkey (optional fallback exists for non-readiness paths):**
    ```bash
-   make supabase-start
-   docker compose up -d redis
+   sudo systemctl enable --now valkey
+   valkey-cli ping
    ```
-4. **Apply migrations & RLS policies:**
+4. **Apply hosted Supabase & Alembic migrations safely (non-destructive):**
    ```bash
-   cd services/api && uv run alembic upgrade head
+   make db-upgrade
+   make supabase-link SUPABASE_PROJECT_REF=<project-ref>
+   make supabase-db-push
+   make db-check
    ```
-   Then apply `supabase/migrations/20261215010000_phase1_rls_policies.sql` to PostgreSQL.
-5. **Run services locally:**
-   - Backend: `make dev-api` (`http://localhost:8000`)
-   - Frontend: `make dev-web` (`http://localhost:3000`)
+5. **Run services natively without Docker:**
+   - Both together: `make dev`
+   - Backend alone: `make dev-api` (`http://127.0.0.1:8000`)
+   - Frontend alone: `make dev-web` (`http://localhost:3000`)
 
 ## Coding & Design Standards
 

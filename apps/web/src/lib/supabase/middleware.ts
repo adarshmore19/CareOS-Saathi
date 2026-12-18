@@ -3,7 +3,20 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientEnv } from "@/lib/env";
 import { isSafeRedirectPath } from "@/lib/navigation";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/onboarding"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/onboarding",
+  "/medications",
+  "/my-care",
+  "/family",
+  "/documents",
+  "/schemes",
+  "/applications",
+  "/voice",
+  "/settings",
+  "/profile",
+  "/admin",
+];
 const AUTH_ONLY_PATHS = ["/login", "/register"];
 
 export { isSafeRedirectPath };

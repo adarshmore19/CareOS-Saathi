@@ -116,7 +116,7 @@ class UserRole(Base):
     __table_args__ = (
         UniqueConstraint("user_id", "role", name="uq_user_roles_user_id_role"),
         CheckConstraint(
-            "role IN ('ELDER', 'FAMILY', 'CARETAKER')",
+            "role IN ('ELDER', 'FAMILY', 'CARETAKER', 'ADMIN')",
             name="role_valid",
         ),
     )

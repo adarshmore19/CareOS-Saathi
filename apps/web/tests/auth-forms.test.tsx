@@ -100,4 +100,19 @@ describe("Authentication Forms", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/invalid or has expired/i);
     searchParamsValue = new URLSearchParams();
   });
+
+  it("renders demo accounts card and fills login fields when NEXT_PUBLIC_DEMO_USER_PASSWORD is set", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_DEMO_USER_PASSWORD", "DemoTestPass123!");
+    const { LoginForm: EnvLoginForm } = await import("@/components/auth/login-form");
+
+    render(<EnvLoginForm />);
+
+    const demoBtn = screen.getByRole("button", { name: /Use Family · Rohan Deshmukh/i });
+    fireEvent.click(demoBtn);
+
+    expect(screen.getByLabelText("Email address")).toHaveValue("demo-family@careos-saathi.example");
+    expect(screen.getByLabelText("Password")).toHaveValue("DemoTestPass123!");
+    vi.unstubAllEnvs();
+  });
 });
