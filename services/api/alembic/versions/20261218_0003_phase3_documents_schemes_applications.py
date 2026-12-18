@@ -49,9 +49,15 @@ def upgrade() -> None:
         sa.Column("scheme_updates", sa.Boolean(), server_default="true", nullable=False),
         sa.Column("quiet_hours_start", sa.String(length=5), nullable=True),
         sa.Column("quiet_hours_end", sa.String(length=5), nullable=True),
-        sa.Column("preferred_channel", sa.String(length=20), server_default="IN_APP", nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "preferred_channel", sa.String(length=20), server_default="IN_APP", nullable=False
+        ),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
+        sa.Column(
+            "updated_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.CheckConstraint(
             "preferred_channel IN ('IN_APP', 'EMAIL')",
             name=op.f("ck_notification_preferences_preferred_channel_valid"),
@@ -78,7 +84,10 @@ def upgrade() -> None:
         sa.Column("mime_type", sa.String(length=120), nullable=False),
         sa.Column("file_size_bytes", sa.Integer(), nullable=False),
         sa.Column(
-            "storage_bucket", sa.String(length=100), server_default="elder-documents", nullable=False
+            "storage_bucket",
+            sa.String(length=100),
+            server_default="elder-documents",
+            nullable=False,
         ),
         sa.Column("storage_path", sa.String(length=500), nullable=False),
         sa.Column("sha256_checksum", sa.String(length=64), nullable=False),
@@ -94,8 +103,12 @@ def upgrade() -> None:
         sa.Column("verified_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("ocr_error", sa.String(length=300), nullable=True),
         sa.Column("is_archived", sa.Boolean(), server_default="false", nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
+        sa.Column(
+            "updated_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.CheckConstraint(
             "category IN ("
             "'AADHAAR', 'PAN', 'VOTER_ID', 'INCOME_CERTIFICATE', "
@@ -143,7 +156,9 @@ def upgrade() -> None:
         sa.Column("actor_user_id", sa.Uuid(), nullable=False),
         sa.Column("event_type", sa.String(length=40), nullable=False),
         sa.Column("summary", sa.String(length=255), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.CheckConstraint(
             "event_type IN ("
             "'UPLOADED', 'METADATA_UPDATED', 'OCR_PROCESSED', 'OCR_FAILED', "
@@ -171,7 +186,9 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_document_history")),
     )
-    op.create_index(op.f("ix_document_history_actor_user_id"), "document_history", ["actor_user_id"])
+    op.create_index(
+        op.f("ix_document_history_actor_user_id"), "document_history", ["actor_user_id"]
+    )
     op.create_index(
         "ix_document_history_document_created", "document_history", ["document_id", "created_at"]
     )
@@ -203,8 +220,12 @@ def upgrade() -> None:
         sa.Column("last_verified_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("is_active", sa.Boolean(), server_default="true", nullable=False),
         sa.Column("created_by_user_id", sa.Uuid(), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
+        sa.Column(
+            "updated_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.CheckConstraint(
             "authority_level IN ('CENTRAL', 'STATE')",
             name=op.f("ck_government_schemes_authority_level_valid"),
@@ -240,7 +261,9 @@ def upgrade() -> None:
         sa.Column("elder_id", sa.Uuid(), nullable=True),
         sa.Column("scheme_id", sa.Uuid(), nullable=False),
         sa.Column("notes", sa.String(length=500), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.ForeignKeyConstraint(
             ["elder_id"],
             ["elder_profiles.id"],
@@ -283,7 +306,9 @@ def upgrade() -> None:
         sa.Column("rule_sources", json_type, nullable=False),
         sa.Column("disclaimer", sa.String(length=400), nullable=False),
         sa.Column("evaluated_at", sa.DateTime(timezone=True), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.CheckConstraint(
             "result_status IN ('ELIGIBLE', 'POTENTIALLY_ELIGIBLE', 'INELIGIBLE', 'INSUFFICIENT_INFO')",
             name=op.f("ck_eligibility_evaluations_result_status_valid"),
@@ -345,8 +370,12 @@ def upgrade() -> None:
         sa.Column("submitted_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("last_status_changed_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("next_followup_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
+        sa.Column(
+            "updated_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.CheckConstraint(
             "status IN ("
             "'DRAFT', 'READY_FOR_REVIEW', 'SUBMITTED', 'UNDER_REVIEW', "
@@ -393,7 +422,9 @@ def upgrade() -> None:
     op.create_index(
         "ix_benefit_applications_elder_status", "benefit_applications", ["elder_id", "status"]
     )
-    op.create_index(op.f("ix_benefit_applications_scheme_id"), "benefit_applications", ["scheme_id"])
+    op.create_index(
+        op.f("ix_benefit_applications_scheme_id"), "benefit_applications", ["scheme_id"]
+    )
 
     op.create_table(
         "application_documents",
@@ -404,7 +435,9 @@ def upgrade() -> None:
         sa.Column("required_category", sa.String(length=48), nullable=True),
         sa.Column("attached_by_user_id", sa.Uuid(), nullable=False),
         sa.Column("notes", sa.String(length=300), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.ForeignKeyConstraint(
             ["application_id"],
             ["benefit_applications.id"],
@@ -430,7 +463,9 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_application_documents")),
-        sa.UniqueConstraint("application_id", "document_id", name="uq_application_documents_app_doc"),
+        sa.UniqueConstraint(
+            "application_id", "document_id", name="uq_application_documents_app_doc"
+        ),
     )
     op.create_index(
         op.f("ix_application_documents_application_id"), "application_documents", ["application_id"]
@@ -438,7 +473,9 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_application_documents_document_id"), "application_documents", ["document_id"]
     )
-    op.create_index(op.f("ix_application_documents_elder_id"), "application_documents", ["elder_id"])
+    op.create_index(
+        op.f("ix_application_documents_elder_id"), "application_documents", ["elder_id"]
+    )
 
     op.create_table(
         "application_status_history",
@@ -449,7 +486,9 @@ def upgrade() -> None:
         sa.Column("from_status", sa.String(length=40), nullable=True),
         sa.Column("to_status", sa.String(length=40), nullable=False),
         sa.Column("notes", sa.String(length=400), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=now_default, nullable=False
+        ),
         sa.ForeignKeyConstraint(
             ["application_id"],
             ["benefit_applications.id"],
@@ -512,4 +551,3 @@ def downgrade() -> None:
             op.f("ck_user_roles_role_valid"),
             "role IN ('ELDER', 'FAMILY', 'CARETAKER')",
         )
-
