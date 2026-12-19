@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,12 +11,14 @@ import {
   HeartHandshake,
   Landmark,
   Lock,
+  Maximize2,
   Mic,
   Pill,
   Scale,
   ShieldAlert,
   UserCheck,
   Users,
+  X,
 } from "lucide-react";
 import { PublicFooter } from "@/components/marketing/public-footer";
 import { PublicHeader } from "@/components/marketing/public-header";
@@ -42,6 +46,20 @@ const TRUST_ICONS = [UserCheck, Lock, FileSearch, Scale] as const;
 
 export function LandingPage({ isAuthenticated = false }: LandingPageProps) {
   const { t } = useLanguage();
+  const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+  const activeImage =
+    activeImageIndex !== null ? (t.landing.galleryImages[activeImageIndex] ?? null) : null;
+
+  useEffect(() => {
+    if (activeImageIndex === null) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveImageIndex(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeImageIndex]);
 
   return (
     <div className="min-h-screen bg-[#fffff0] text-[#1c2526]">
@@ -166,6 +184,50 @@ export function LandingPage({ isAuthenticated = false }: LandingPageProps) {
           </div>
         </section>
 
+        <BotanicalDivider />
+
+        <section id="images" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+          <DecorativeSectionHeading
+            id="images-heading"
+            eyebrow={t.landing.imagesEyebrow}
+            title={t.landing.imagesTitle}
+            description={t.landing.imagesDescription}
+          />
+
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {t.landing.galleryImages.map((item, idx) => (
+              <NouveauCard key={item.src} interactive className="flex flex-col overflow-hidden p-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveImageIndex(idx)}
+                  aria-label={`${item.title} — ${item.badge}`}
+                  className="group relative aspect-[16/10] w-full overflow-hidden border-b border-[#d6ceb0] bg-[#fffdd0]/40 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008080]"
+                >
+                  <Image
+                    src={item.src}
+                    alt={`${item.title}: ${item.description}`}
+                    width={1440}
+                    height={900}
+                    loading="eager"
+                    unoptimized
+                    className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                  <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg border border-[#d6ceb0] bg-[#fffff0]/95 px-2.5 py-1 text-xs font-medium text-[#006666] shadow-xs">
+                    <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{item.badge}</span>
+                  </span>
+                </button>
+                <div className="flex flex-1 flex-col justify-between p-4">
+                  <div>
+                    <h3 className="text-base font-bold text-[#1c2526]">{item.title}</h3>
+                    <p className="mt-1 text-sm text-[#495858]">{item.description}</p>
+                  </div>
+                </div>
+              </NouveauCard>
+            ))}
+          </div>
+        </section>
+
         <section id="for-whom" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
           <DecorativeSectionHeading
             id="audiences-heading"
@@ -241,6 +303,49 @@ export function LandingPage({ isAuthenticated = false }: LandingPageProps) {
       </main>
 
       <PublicFooter />
+
+      {activeImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeImage.title}
+          onClick={() => setActiveImageIndex(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c2526]/75 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-5xl overflow-hidden rounded-2xl border border-[#cfb53b] bg-[#fffff0] shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-[#d6ceb0] px-5 py-3">
+              <div>
+                <Badge variant="success">{activeImage.badge}</Badge>
+                <h3 className="mt-1 text-lg font-bold text-[#1c2526]">{activeImage.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveImageIndex(null)}
+                aria-label={t.landing.imagePreviewClose}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#d6ceb0] bg-[#fffff9] text-[#1c2526] hover:bg-[#fffdd0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008080]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="bg-[#fffdd0]/40 p-3">
+              <Image
+                src={activeImage.src}
+                alt={`${activeImage.title}: ${activeImage.description}`}
+                width={1440}
+                height={900}
+                unoptimized
+                className="max-h-[75vh] w-full rounded-xl border border-[#d6ceb0] object-contain"
+              />
+            </div>
+            <p className="border-t border-[#d6ceb0] px-5 py-3 text-sm text-[#495858]">
+              {activeImage.description}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

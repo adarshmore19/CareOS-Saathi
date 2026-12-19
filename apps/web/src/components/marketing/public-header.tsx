@@ -25,6 +25,7 @@ export function PublicHeader({ isAuthenticated = false }: PublicHeaderProps) {
   const navLinks = [
     { href: "/#product", label: t.nav.product },
     { href: "/#how-it-works", label: t.nav.howItWorks },
+    { href: "/#images", label: t.nav.images },
     { href: "/#for-whom", label: t.nav.forFamilies },
     { href: "/#about", label: t.nav.about },
   ];

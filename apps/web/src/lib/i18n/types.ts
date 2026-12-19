@@ -26,6 +26,7 @@ export interface TranslationDictionary {
   nav: {
     product: string;
     howItWorks: string;
+    images: string;
     forFamilies: string;
     about: string;
     signIn: string;
@@ -68,6 +69,16 @@ export interface TranslationDictionary {
     featuresTitle: string;
     featuresDescription: string;
     features: readonly { title: string; badge: string; description: string }[];
+    imagesEyebrow: string;
+    imagesTitle: string;
+    imagesDescription: string;
+    imagePreviewClose: string;
+    galleryImages: readonly {
+      src: string;
+      badge: string;
+      title: string;
+      description: string;
+    }[];
     audiencesEyebrow: string;
     audiencesTitle: string;
     audiencesDescription: string;

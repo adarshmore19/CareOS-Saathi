@@ -28,6 +28,17 @@ describe("Public Landing Page & Translations", () => {
     expect(screen.getAllByText("Available").length).toBe(5);
     expect(screen.queryByText(/Upcoming · Phase/i)).not.toBeInTheDocument();
 
+    expect(
+      screen.getByRole("heading", { name: "Platform features in action" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Art Nouveau Florido Landing/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Admin Scheme & Audit Overview/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Verified Schemes & Eligibility Engine/i }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Close preview/i }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
     expect(screen.getByRole("heading", { name: "Elders" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Families" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Caretakers" })).toBeInTheDocument();

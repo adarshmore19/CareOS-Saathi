@@ -30,6 +30,7 @@ export const MR_DICTIONARY: TranslationDictionary = {
   nav: {
     product: "उत्पादन",
     howItWorks: "कार्यपद्धती",
+    images: "छायाचित्रे",
     forFamilies: "कुटुंबांसाठी",
     about: "माहिती",
     signIn: "साइन इन",
@@ -167,6 +168,85 @@ export const MR_DICTIONARY: TranslationDictionary = {
         badge: "सक्रिय · हायब्रिड",
         description:
           "मराठी, हिंदी आणि इंग्रजी आवाज आज्ञा, संपादन करण्यायोग्य मजकूर व बदलापूर्वी स्पष्ट संमती.",
+      },
+    ],
+    imagesEyebrow: "छायाचित्रे",
+    imagesTitle: "केअरओएस साथीची सर्व वैशिष्ट्ये प्रत्यक्ष स्वरूपात",
+    imagesDescription:
+      "मुख्यपृष्ठ व डेमो साइन-इनपासून औषधे, कागदपत्र OCR, शासकीय योजना, मार्गदर्शित अर्ज, आवाज सहाय्यक आणि प्रशासनापर्यंत सर्व विभाग पहा.",
+    imagePreviewClose: "पूर्वावलोकन बंद करा",
+    galleryImages: [
+      {
+        src: "/images/showcase/landing.png",
+        badge: "सार्वजनिक वेब",
+        title: "आर्ट नोवो फ्लोरिडो मुख्यपृष्ठ",
+        description: "इंग्रजी, हिंदी आणि मराठीतून बहुभाषिक प्रवेश.",
+      },
+      {
+        src: "/images/showcase/login.png",
+        badge: "प्रमाणीकरण",
+        title: "साइन इन व डेमो खाती",
+        description: "Supabase सत्र आणि एक-क्लिक डेमो भूमिका निवड.",
+      },
+      {
+        src: "/images/showcase/dashboard-family.png",
+        badge: "भूमिका डॅशबोर्ड",
+        title: "कुटुंब, ज्येष्ठ व काळजीवाहू डॅशबोर्ड",
+        description: "आजचे औषध वेळापत्रक, सूचना, भेटी आणि अलर्ट.",
+      },
+      {
+        src: "/images/showcase/medications.png",
+        badge: "औषध काळजी",
+        title: "औषध वेळापत्रक आणि डोस नोंदी",
+        description: "वेळापत्रकानुसार औषध घेतले/वगळले याची स्पष्ट नोंद.",
+      },
+      {
+        src: "/images/showcase/my-care.png",
+        badge: "माझी काळजी",
+        title: "डॉक्टर भेटी, पाठपुरावा व कामे",
+        description: "भेटी, पाठपुरावा, कामे आणि स्मरणपत्रांचे नियोजन.",
+      },
+      {
+        src: "/images/showcase/documents.png",
+        badge: "कागदपत्रे व OCR",
+        title: "खाजगी कागदपत्र संग्रह व OCR",
+        description: "इंग्रजी/हिंदी/मराठी OCR वाचन आणि वापरकर्ता पडताळणी.",
+      },
+      {
+        src: "/images/showcase/schemes.png",
+        badge: "योजना शोध",
+        title: "प्रमाणित योजना व पात्रता नियम",
+        description: "महाराष्ट्र व केंद्र योजनांची नियम-निहाय पात्रता तपासणी.",
+      },
+      {
+        src: "/images/showcase/applications.png",
+        badge: "अर्ज",
+        title: "मार्गदर्शित लाभ अर्ज",
+        description: "कागदपत्रे जोडा, अधिकृत पोर्टल पहा आणि स्थिती तपासा.",
+      },
+      {
+        src: "/images/showcase/voice.png",
+        badge: "आवाज सहाय्यक",
+        title: "बहुभाषिक आवाज सहाय्यक",
+        description: "मराठी, हिंदी आणि इंग्रजी आज्ञा व सुरक्षित संमती.",
+      },
+      {
+        src: "/images/showcase/family-circle.png",
+        badge: "काळजी मंडळ",
+        title: "कुटुंब व काळजीवाहू प्रवेश नियंत्रण",
+        description: "निमंत्रण टोकन, परवानगी पातळ्या आणि त्वरित रद्द करण्याची सोय.",
+      },
+      {
+        src: "/images/showcase/settings.png",
+        badge: "सेटिंग्ज",
+        title: "सूचना व शांत वेळेच्या पसंती",
+        description: "विभाग-निहाय सूचना आणि शांत वेळ नियंत्रण.",
+      },
+      {
+        src: "/images/showcase/admin.png",
+        badge: "प्रशासन",
+        title: "प्रशासन योजना व ऑडिट आढावा",
+        description: "भूमिका-मर्यादित योजना व्यवस्थापन आणि गैर-PHI ऑडिट नोंदी.",
       },
     ],
     audiencesEyebrow: "कोणासाठी",

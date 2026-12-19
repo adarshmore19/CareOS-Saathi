@@ -31,6 +31,7 @@ export const HI_DICTIONARY: TranslationDictionary = {
   nav: {
     product: "उत्पाद",
     howItWorks: "यह कैसे काम करता है",
+    images: "चित्र गैलरी",
     forFamilies: "परिवारों के लिए",
     about: "हमारे बारे में",
     signIn: "साइन इन",
@@ -168,6 +169,85 @@ export const HI_DICTIONARY: TranslationDictionary = {
         badge: "सक्रिय · हाइब्रिड",
         description:
           "मराठी, हिन्दी और अंग्रेज़ी आवाज़ कमांड, संपादन योग्य ट्रांसक्रिप्ट और बदलाव से पहले स्पष्ट पुष्टि।",
+      },
+    ],
+    imagesEyebrow: "चित्र गैलरी",
+    imagesTitle: "केअरओएस साथी की सभी सुविधाएँ स्क्रीनशॉट में",
+    imagesDescription:
+      "प्रमुख पृष्ठ और डेमो साइन-इन से लेकर दवाइयाँ, दस्तावेज़ OCR, सरकारी योजनाएँ, मार्गदर्शित आवेदन, आवाज़ सहायक और प्रशासन तक सभी कार्यक्षेत्र देखें।",
+    imagePreviewClose: "पूर्वावलोकन बंद करें",
+    galleryImages: [
+      {
+        src: "/images/showcase/landing.png",
+        badge: "सार्वजनिक वेब",
+        title: "आर्ट नोवो फ्लोरिडो मुख्य पृष्ठ",
+        description: "अंग्रेज़ी, हिन्दी और मराठी में बहुभाषी प्रवेश।",
+      },
+      {
+        src: "/images/showcase/login.png",
+        badge: "प्रमाणीकरण",
+        title: "साइन इन एवं डेमो खाते",
+        description: "Supabase सत्र और एक-क्लिक डेमो भूमिका चयन।",
+      },
+      {
+        src: "/images/showcase/dashboard-family.png",
+        badge: "भूमिका डैशबोर्ड",
+        title: "परिवार, वरिष्ठ एवं देखभालकर्ता डैशबोर्ड",
+        description: "दैनिक दवा सूची, अलर्ट, मुलाक़ातें और सूचनाएँ।",
+      },
+      {
+        src: "/images/showcase/medications.png",
+        badge: "दवा देखभाल",
+        title: "दवाई समय-सारणी व खुराक लॉग",
+        description: "समय-क्षेत्र आधारित समय और ली गई/छोड़ी गई खुराक की नोंद।",
+      },
+      {
+        src: "/images/showcase/my-care.png",
+        badge: "मेरी देखभाल",
+        title: "मुलाक़ातें, फ़ॉलो-अप व कार्य",
+        description: "डॉक्टर की मुलाक़ातें, फ़ॉलो-अप, कार्य और रिमाइंडर।",
+      },
+      {
+        src: "/images/showcase/documents.png",
+        badge: "दस्तावेज़ व OCR",
+        title: "निजी दस्तावेज़ संग्रह एवं OCR",
+        description: "अंग्रेज़ी/हिन्दी/मराठी OCR पहचान और उपयोगकर्ता पुष्टि।",
+      },
+      {
+        src: "/images/showcase/schemes.png",
+        badge: "योजना खोज",
+        title: "सत्यापित योजनाएँ व पात्रता नियम",
+        description: "महाराष्ट्र और केंद्रीय योजनाओं की नियम-दर-नियम पात्रता जाँच।",
+      },
+      {
+        src: "/images/showcase/applications.png",
+        badge: "आवेदन",
+        title: "मार्गदर्शित लाभ आवेदन",
+        description: "दस्तावेज़ संलग्न करें, आधिकारिक पोर्टल खोलें और स्थिति ट्रैक करें।",
+      },
+      {
+        src: "/images/showcase/voice.png",
+        badge: "आवाज़ सहायक",
+        title: "बहुभाषी आवाज़ सहायक",
+        description: "मराठी, हिन्दी और अंग्रेज़ी कमांड तथा सुरक्षा पुष्टि।",
+      },
+      {
+        src: "/images/showcase/family-circle.png",
+        badge: "देखभाल मंडल",
+        title: "परिवार व देखभालकर्ता पहुँच नियंत्रण",
+        description: "एकल-उपयोग निमंत्रण, अनुमति स्तर और तत्काल निरस्तीकरण।",
+      },
+      {
+        src: "/images/showcase/settings.png",
+        badge: "सेटिंग्स",
+        title: "सूचना एवं शांत घंटे प्राथमिकताएँ",
+        description: "श्रेणी-वार अलर्ट और शांत समय नियंत्रण।",
+      },
+      {
+        src: "/images/showcase/admin.png",
+        badge: "प्रशासन",
+        title: "प्रशासन योजना व ऑडिट अवलोकन",
+        description: "भूमिका-सीमित योजना प्रबंधन और गैर-PHI ऑडिट लॉग।",
       },
     ],
     audiencesEyebrow: "किसके लिए",

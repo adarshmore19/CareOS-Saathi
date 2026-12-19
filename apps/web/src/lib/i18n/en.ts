@@ -30,6 +30,7 @@ export const EN_DICTIONARY: TranslationDictionary = {
   nav: {
     product: "Product",
     howItWorks: "How it works",
+    images: "Images",
     forFamilies: "For families",
     about: "About",
     signIn: "Sign in",
@@ -168,6 +169,85 @@ export const EN_DICTIONARY: TranslationDictionary = {
         badge: "Active · Hybrid",
         description:
           "Marathi, Hindi, and English voice commands with editable transcripts and explicit confirmation before updates.",
+      },
+    ],
+    imagesEyebrow: "Images",
+    imagesTitle: "Platform features in action",
+    imagesDescription:
+      "Explore every screen across CareOS Saathi — from Art Nouveau Florido entry and demo sign-in to medications, document OCR, verified schemes, guided applications, voice commands, and admin governance.",
+    imagePreviewClose: "Close preview",
+    galleryImages: [
+      {
+        src: "/images/showcase/landing.png",
+        badge: "Public Web",
+        title: "Art Nouveau Florido Landing",
+        description: "Multilingual public entry in English, Hindi, and Marathi.",
+      },
+      {
+        src: "/images/showcase/login.png",
+        badge: "Authentication",
+        title: "Sign In & Evaluation Demo Accounts",
+        description: "Supabase cookie sessions with one-click demo role prefill.",
+      },
+      {
+        src: "/images/showcase/dashboard-family.png",
+        badge: "Role Workspaces",
+        title: "Family, Elder & Caretaker Dashboards",
+        description: "Today's medication checklist, alerts, appointments, and notifications.",
+      },
+      {
+        src: "/images/showcase/medications.png",
+        badge: "Medication Care",
+        title: "Medication Schedules & Adherence",
+        description: "Timezone-aware schedules and taken/skipped dose tracking.",
+      },
+      {
+        src: "/images/showcase/my-care.png",
+        badge: "My Care",
+        title: "Appointments, Follow-ups & Tasks",
+        description: "Doctor visits, user-defined follow-ups, assignable tasks, and reminders.",
+      },
+      {
+        src: "/images/showcase/documents.png",
+        badge: "Documents & OCR",
+        title: "Private Document Vault & OCR",
+        description: "Encrypted bucket storage with English/Hindi/Marathi OCR and review.",
+      },
+      {
+        src: "/images/showcase/schemes.png",
+        badge: "Scheme Discovery",
+        title: "Verified Schemes & Eligibility Engine",
+        description: "Maharashtra & Central schemes with rule-by-rule eligibility checks.",
+      },
+      {
+        src: "/images/showcase/applications.png",
+        badge: "Applications",
+        title: "Guided Benefit Applications",
+        description: "Attach vault documents, view official portals, and track milestones.",
+      },
+      {
+        src: "/images/showcase/voice.png",
+        badge: "Voice-First",
+        title: "Multilingual Voice Assistant",
+        description: "Marathi, Hindi, and English voice commands with safety confirmation.",
+      },
+      {
+        src: "/images/showcase/family-circle.png",
+        badge: "Care Circle",
+        title: "Family & Caretaker Access Control",
+        description: "Single-use invitations, permission levels, and instant revocation.",
+      },
+      {
+        src: "/images/showcase/settings.png",
+        badge: "Preferences",
+        title: "Notifications & Quiet Hours",
+        description: "Granular alert toggles and quiet hours across care categories.",
+      },
+      {
+        src: "/images/showcase/admin.png",
+        badge: "Governance",
+        title: "Admin Scheme & Audit Overview",
+        description: "Role-gated catalog governance and non-PHI audit logs.",
       },
     ],
     audiencesEyebrow: "For whom",
