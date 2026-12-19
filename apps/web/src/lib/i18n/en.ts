@@ -268,7 +268,9 @@ export const EN_DICTIONARY: TranslationDictionary = {
     updatingPasswordButton: "Updating password...",
     newHerePrompt: "New to CareOS Saathi?",
     createAccountLink: "Create an account",
-    demoAccountsTitle: "Demo accounts (Development walkthrough)",
+    demoAccountsTitle: "Demo accounts (Evaluation walkthrough)",
+    demoAccountsNotice:
+      "Synthetic evaluation records only — do not enter real personal or medical data.",
     demoPasswordLabel: "Demo password",
     useDemoAccountButton: "Use",
     alreadyRegisteredPrompt: "Already have an account?",

@@ -266,7 +266,9 @@ export const HI_DICTIONARY: TranslationDictionary = {
     updatingPasswordButton: "पासवर्ड अपडेट हो रहा है...",
     newHerePrompt: "केअरओएस साथी पर नए हैं?",
     createAccountLink: "नया खाता बनाएँ",
-    demoAccountsTitle: "डेमो खाते (विकास परीक्षण)",
+    demoAccountsTitle: "डेमो खाते (मूल्यांकन परीक्षण)",
+    demoAccountsNotice:
+      "केवल कृत्रिम परीक्षण डेटा — कृपया वास्तविक व्यक्तिगत या चिकित्सा जानकारी दर्ज न करें।",
     demoPasswordLabel: "डेमो पासवर्ड",
     useDemoAccountButton: "चुनें",
     alreadyRegisteredPrompt: "पहले से खाता है?",

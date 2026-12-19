@@ -113,6 +113,7 @@ export interface TranslationDictionary {
     newHerePrompt: string;
     createAccountLink: string;
     demoAccountsTitle: string;
+    demoAccountsNotice: string;
     demoPasswordLabel: string;
     useDemoAccountButton: string;
     alreadyRegisteredPrompt: string;

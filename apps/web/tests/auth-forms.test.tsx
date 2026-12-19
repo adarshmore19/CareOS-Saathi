@@ -101,7 +101,7 @@ describe("Authentication Forms", () => {
     searchParamsValue = new URLSearchParams();
   });
 
-  it("renders demo accounts card and fills login fields when NEXT_PUBLIC_DEMO_USER_PASSWORD is set", async () => {
+  it("renders demo accounts card by default and supports custom password override", async () => {
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_DEMO_USER_PASSWORD", "DemoTestPass123!");
     const { LoginForm: EnvLoginForm } = await import("@/components/auth/login-form");
@@ -113,6 +113,17 @@ describe("Authentication Forms", () => {
 
     expect(screen.getByLabelText("Email address")).toHaveValue("demo-family@careos-saathi.example");
     expect(screen.getByLabelText("Password")).toHaveValue("DemoTestPass123!");
+    vi.unstubAllEnvs();
+  });
+
+  it("hides demo accounts card when NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS is false", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS", "false");
+    const { LoginForm: HiddenLoginForm } = await import("@/components/auth/login-form");
+
+    render(<HiddenLoginForm />);
+
+    expect(screen.queryByRole("button", { name: /Use Admin · Saathi Coordinator/i })).toBeNull();
     vi.unstubAllEnvs();
   });
 });

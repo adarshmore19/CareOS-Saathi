@@ -57,7 +57,10 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
   });
 
-  const demoPassword = clientEnv.NEXT_PUBLIC_DEMO_USER_PASSWORD;
+  const showDemoAccounts = clientEnv.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === "true";
+  const demoPassword = showDemoAccounts
+    ? (clientEnv.NEXT_PUBLIC_DEMO_USER_PASSWORD ?? "CareOS@Demo2026!")
+    : null;
 
   async function onSubmit(values: LoginFormValues) {
     setServerError(null);
@@ -165,6 +168,7 @@ export function LoginForm() {
               </code>
             </p>
           </div>
+          <p className="text-xs text-[#495858]">{t.auth.demoAccountsNotice}</p>
           <ul className="space-y-2">
             {DEMO_ACCOUNTS.map((account) => (
               <li

@@ -265,7 +265,9 @@ export const MR_DICTIONARY: TranslationDictionary = {
     updatingPasswordButton: "अद्यतनित करत आहे...",
     newHerePrompt: "केअरओएस साथीवर नवीन आहात?",
     createAccountLink: "खाते तयार करा",
-    demoAccountsTitle: "डेमो खाती (विकास चाचणी)",
+    demoAccountsTitle: "डेमो खाती (मूल्यांकन चाचणी)",
+    demoAccountsNotice:
+      "फक्त कृत्रिम चाचणी नोंदी — कृपया खरी वैयक्तिक किंवा वैद्यकीय माहिती प्रविष्ट करू नका.",
     demoPasswordLabel: "डेमो पासवर्ड",
     useDemoAccountButton: "निवडा",
     alreadyRegisteredPrompt: "आधीच खाते आहे?",

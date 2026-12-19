@@ -11,6 +11,7 @@ const clientEnvSchema = z.object({
     .url("NEXT_PUBLIC_SUPABASE_URL must be a valid URL")
     .default("http://127.0.0.1:54321"),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).default("replace-with-local-supabase-anon-key"),
+  NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS: z.enum(["true", "false"]).default("true"),
   NEXT_PUBLIC_DEMO_USER_PASSWORD: z.string().optional(),
 });
 
@@ -22,6 +23,7 @@ function loadClientEnv(): ClientEnv {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || undefined,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || undefined,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || undefined,
+    NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS: process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS || undefined,
     NEXT_PUBLIC_DEMO_USER_PASSWORD: process.env.NEXT_PUBLIC_DEMO_USER_PASSWORD || undefined,
   });
 
