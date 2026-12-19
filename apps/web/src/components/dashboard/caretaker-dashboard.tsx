@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { AlertCircle, CheckCircle2, HeartHandshake, KeyRound } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle, CheckCircle2, HeartHandshake, KeyRound, NotebookPen } from "lucide-react";
 import { CareOverviewCards } from "@/components/care/care-overview-cards";
 import { NotificationsPanel } from "@/components/care/notifications-panel";
 import { UpcomingModulesGrid } from "@/components/dashboard/upcoming-modules-grid";
@@ -9,14 +9,16 @@ import { FloralFrame, NouveauButton, NouveauCard } from "@/components/nouveau";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useCareSummary } from "@/hooks/use-care-summary";
 import { useWorkspaceSession } from "@/hooks/use-workspace-session";
 import { ApiClientError } from "@/lib/api-client";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { careService } from "@/services/care.service";
 import { identityService } from "@/services/identity.service";
 
 export function CaretakerDashboard() {
-  const { loading, error, accessToken, profile, elders, reload } = useWorkspaceSession();
+  const { loading, error, accessToken, profile, elders, isDemo, reload } = useWorkspaceSession();
   const { t } = useLanguage();
   const [selectedElderId, setSelectedElderId] = useState<string | null>(null);
   const activeElder = elders.find((e) => e.id === selectedElderId) ?? elders[0] ?? null;
@@ -28,6 +30,51 @@ export function CaretakerDashboard() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [careNotes, setCareNotes] = useState<
+    Array<{
+      id: string;
+      elderId: string;
+      authorUserId: string;
+      authorName: string;
+      content: string;
+      createdAt: string;
+    }>
+  >([]);
+  const [noteContent, setNoteContent] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
+
+  const loadCareNotes = useCallback(async () => {
+    if (!isDemo || !activeElder || !accessToken) {
+      setCareNotes([]);
+      return;
+    }
+    try {
+      const res = await careService.listCareNotes(activeElder.id, accessToken);
+      setCareNotes(res.data);
+    } catch {
+      setCareNotes([]);
+    }
+  }, [isDemo, activeElder, accessToken]);
+
+  useEffect(() => {
+    void loadCareNotes();
+  }, [loadCareNotes]);
+
+  async function handleAddCareNote(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeElder || !accessToken || !noteContent.trim()) return;
+    setSavingNote(true);
+    setActionError(null);
+    try {
+      await careService.addCareNote(activeElder.id, noteContent.trim(), accessToken);
+      setNoteContent("");
+      await loadCareNotes();
+    } catch (err) {
+      setActionError(err instanceof ApiClientError ? err.message : t.common.unexpectedErrorBody);
+    } finally {
+      setSavingNote(false);
+    }
+  }
 
   async function handleAcceptToken(e: React.FormEvent) {
     e.preventDefault();
@@ -173,6 +220,47 @@ export function CaretakerDashboard() {
             mode="CARETAKER"
             onChanged={refreshCare}
           />
+
+          {isDemo && (
+            <NouveauCard className="space-y-4 p-6">
+              <div className="flex items-center gap-2.5">
+                <NotebookPen className="h-5 w-5 text-[#008080]" aria-hidden="true" />
+                <h2 className="text-xl font-bold text-[#1c2526]">
+                  Care Activity Notes — {activeElder.fullName}
+                </h2>
+              </div>
+              <form onSubmit={(e) => void handleAddCareNote(e)} className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="caretaker-care-note">Add shift or visit note</Label>
+                  <Textarea
+                    id="caretaker-care-note"
+                    value={noteContent}
+                    onChange={(e) => setNoteContent(e.target.value)}
+                    placeholder="Record hydration, vitals observation, walk completion, or handoff notes..."
+                  />
+                </div>
+                <NouveauButton type="submit" size="sm" disabled={savingNote}>
+                  {savingNote ? t.common.saving : "Save care note"}
+                </NouveauButton>
+              </form>
+              {careNotes.length > 0 && (
+                <ul className="space-y-2 border-t border-[#d6ceb0] pt-3">
+                  {careNotes.map((note) => (
+                    <li
+                      key={note.id}
+                      className="rounded-xl border border-[#d6ceb0] bg-[#fffff0] p-3 text-sm"
+                    >
+                      <p className="text-[#1c2526]">{note.content}</p>
+                      <p className="mt-1 font-mono text-xs text-[#495858]">
+                        {note.authorName} · {new Date(note.createdAt).toLocaleString()}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </NouveauCard>
+          )}
+
           <NotificationsPanel
             notifications={notifications}
             unreadCount={unreadCount}

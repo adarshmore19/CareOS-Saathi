@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { DemoModeBar } from "@/components/demo/demo-mode-bar";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SiteHeader } from "@/components/layout/site-header";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -16,6 +17,7 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-screen bg-[#fffff0] text-[#1c2526]">
+      <DemoModeBar />
       <div className="flex min-h-screen">
         <aside
           aria-label="Workspace sidebar"

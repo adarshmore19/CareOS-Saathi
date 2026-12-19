@@ -18,6 +18,7 @@ describe("Public Landing Page & Translations", () => {
       )
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Get started/i }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("link", { name: "Demo" })).toHaveAttribute("href", "/demo");
     expect(screen.getByRole("link", { name: /Discover how it works/i })).toBeInTheDocument();
 
     expect(

@@ -7,6 +7,7 @@ import { LanguageSelector } from "@/components/common/language-selector";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { exitDemoMode, isDemoModeActive } from "@/demo";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -15,6 +16,12 @@ export function SiteHeader() {
   const { t } = useLanguage();
 
   async function handleSignOut() {
+    if (isDemoModeActive()) {
+      exitDemoMode();
+      router.push("/login");
+      router.refresh();
+      return;
+    }
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
     router.push("/login");

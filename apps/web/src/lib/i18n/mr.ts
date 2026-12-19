@@ -34,6 +34,7 @@ export const MR_DICTIONARY: TranslationDictionary = {
     forFamilies: "कुटुंबांसाठी",
     about: "माहिती",
     signIn: "साइन इन",
+    demo: "डेमो",
     getStarted: "सुरू करा",
     dashboard: "डॅशबोर्ड",
     signOut: "साइन आउट",
@@ -683,6 +684,30 @@ export const MR_DICTIONARY: TranslationDictionary = {
     profileSubtitle: "तुमच्या भूमिका, संपर्क तपशील आणि पसंतीची भाषा पहा किंवा अद्ययावत करा.",
     adminTitle: "प्रशासन नियंत्रण",
     adminSubtitle: "शासकीय योजना, पडताळणी स्थिती आणि प्रणाली सुरक्षा नोंदींचे व्यवस्थापन करा.",
+  },
+  demo: {
+    bannerText:
+      "डेमो मोड — नमुना डेटा वापरला जात आहे. बदल केवळ स्थानिक ब्राउझरमध्ये जतन होतात आणि खऱ्या सर्व्हरवर पाठवले जात नाहीत.",
+    currentRoleLabel: "डेमो भूमिका",
+    switchAccountLabel: "डेमो खाते बदला",
+    resetDataButton: "डेमो डेटा रीसेट करा",
+    resetSuccessToast: "नमुना डेमो डेटा मूळ स्थितीवर पुनर्संचयित झाला.",
+    exitDemoButton: "डेमो मोडमधून बाहेर पडा",
+    cardsTitle: "इंटरॅक्टिव्ह फ्रंटएंड डेमो पहा",
+    cardsSubtitle: "खऱ्या सर्व्हरशिवाय स्थानिक नमुना भारतीय माहितीसह सर्व भूमिका तपासून पहा.",
+    exploreDemoButton: "डेमो पहा",
+    quickSelectorLabel: "किंवा थेट डेमो भूमिका निवडा",
+    roleNames: {
+      ELDER: "ज्येष्ठ नागरिक",
+      FAMILY: "कुटुंब सदस्य",
+      CARETAKER: "काळजीवाहक",
+      ADMIN: "प्रशासक",
+    },
+    ocrSimulationNotice:
+      "डेमो सूचना: दस्तऐवज पूर्वावलोकन आणि OCR मजकूर काढणे हे स्थानिक नमुना सिम्युलेशन आहे.",
+    eligibilitySimulationNotice:
+      "डेमो सूचना: पात्रता तपासणी केवळ स्थानिक नियमांवर आधारित नमुना सिम्युलेशन आहे.",
+    voiceSimulationNotice: "डेमो सूचना: आवाज सहाय्य स्थानिक पातळीवर ब्राउझरमध्येच कार्य करते.",
   },
   // Verified English legal/consent wording intentionally retained per Phase 1 policy.
   legalNote: EN_DICTIONARY.legalNote,

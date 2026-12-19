@@ -88,7 +88,7 @@ export function MedicationsWorkspace() {
   const [confirmStatusAction, setConfirmStatusAction] = useState<{
     medId: string;
     medName: string;
-    action: "PAUSE" | "RESUME" | "DISCONTINUE";
+    action: "PAUSE" | "RESUME" | "DISCONTINUE" | "DELETE";
   } | null>(null);
 
   // Schedule form
@@ -199,6 +199,8 @@ export function MedicationsWorkspace() {
         await careService.pauseMedication(activeElder.id, confirmStatusAction.medId, accessToken);
       } else if (confirmStatusAction.action === "RESUME") {
         await careService.resumeMedication(activeElder.id, confirmStatusAction.medId, accessToken);
+      } else if (confirmStatusAction.action === "DELETE") {
+        await careService.deleteMedication(activeElder.id, confirmStatusAction.medId, accessToken);
       } else {
         await careService.updateMedication(
           activeElder.id,
@@ -601,6 +603,19 @@ export function MedicationsWorkspace() {
                                   {t.care.discontinueMedication}
                                 </NouveauButton>
                               )}
+                              <NouveauButton
+                                size="sm"
+                                variant="outline"
+                                onClick={() =>
+                                  setConfirmStatusAction({
+                                    medId: med.id,
+                                    medName: med.name,
+                                    action: "DELETE",
+                                  })
+                                }
+                              >
+                                Delete
+                              </NouveauButton>
                             </>
                           )}
                         </div>

@@ -61,7 +61,7 @@ function ocrStatusBadge(status: ElderDocument["ocrStatus"]) {
 }
 
 export function DocumentsWorkspace() {
-  const { loading, accessToken, elders } = useWorkspaceSession();
+  const { loading, accessToken, elders, isDemo } = useWorkspaceSession();
   const { t } = useLanguage();
   const [selectedElderId, setSelectedElderId] = useState("");
   const [documents, setDocuments] = useState<ElderDocument[]>([]);
@@ -331,6 +331,15 @@ export function DocumentsWorkspace() {
           onSelect={setSelectedElderId}
         />
       </div>
+
+      {isDemo && (
+        <div
+          role="note"
+          className="rounded-xl border border-[#cfb53b] bg-[#fffdd0]/70 p-3.5 text-sm text-[#495858]"
+        >
+          {t.demo.ocrSimulationNotice}
+        </div>
+      )}
 
       {errorMessage && (
         <div

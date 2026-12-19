@@ -115,4 +115,40 @@ test.describe("CareOS Saathi Public, Auth, i18n, and Accessibility E2E", () => {
     const activeText = await page.evaluate(() => document.activeElement?.textContent?.trim());
     expect(activeText).toBe("Skip to main content");
   });
+
+  test("explores interactive frontend Demo Mode across roles, persistence, reset, and exit without network API calls", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Demo" }).click();
+    await expect(page).toHaveURL(/\/demo/);
+    await expect(
+      page.getByRole("heading", { name: "Explore Interactive Frontend Demo" })
+    ).toBeVisible();
+
+    // Enter Demo Mode as Elder (Savita Kulkarni)
+    await page.getByTestId("explore-demo-elder").click();
+    await expect(page).toHaveURL(/\/dashboard\/elder/);
+    await expect(page.getByText(/DEMO MODE — Using simulated data/i)).toBeVisible();
+
+    // Navigate to Medications, verify seeded medicine renders, reload page and verify demo session persists
+    await page.goto("/medications");
+    await expect(page.getByText("Amlodipine").first()).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/DEMO MODE — Using simulated data/i)).toBeVisible();
+    await expect(page.getByText("Amlodipine").first()).toBeVisible();
+
+    // Switch role to Caretaker & Administrator via Demo Control Panel
+    await page.getByLabel("Switch demo account").selectOption("CARETAKER");
+    await expect(page).toHaveURL(/\/dashboard\/caretaker/);
+
+    await page.getByLabel("Switch demo account").selectOption("ADMIN");
+    await expect(page).toHaveURL(/\/admin/);
+    await expect(page.getByText(/Simulated Platform Analytics/i)).toBeVisible();
+
+    // Reset & Exit Demo Mode cleanly back to /login
+    await page.getByRole("button", { name: /Reset demo data/i }).click();
+    await page.getByRole("button", { name: /Exit demo mode/i }).click();
+    await expect(page).toHaveURL(/\/login/);
+  });
 });

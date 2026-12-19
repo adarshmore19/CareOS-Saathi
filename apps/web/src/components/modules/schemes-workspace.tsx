@@ -60,7 +60,7 @@ function evaluationBadge(status: EligibilityEvaluation["resultStatus"]) {
 }
 
 export function SchemesWorkspace() {
-  const { loading, accessToken, elders } = useWorkspaceSession();
+  const { loading, accessToken, elders, isDemo } = useWorkspaceSession();
   const { language, t } = useLanguage();
 
   const [selectedElderId, setSelectedElderId] = useState("");
@@ -255,6 +255,15 @@ export function SchemesWorkspace() {
           onSelect={setSelectedElderId}
         />
       </div>
+
+      {isDemo && (
+        <div
+          role="note"
+          className="rounded-xl border border-[#cfb53b] bg-[#fffdd0]/70 p-3.5 text-sm text-[#495858]"
+        >
+          {t.demo.eligibilitySimulationNotice}
+        </div>
+      )}
 
       {errorMessage && (
         <div

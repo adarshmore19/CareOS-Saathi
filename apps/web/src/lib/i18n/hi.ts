@@ -35,6 +35,7 @@ export const HI_DICTIONARY: TranslationDictionary = {
     forFamilies: "परिवारों के लिए",
     about: "हमारे बारे में",
     signIn: "साइन इन",
+    demo: "डेमो",
     getStarted: "शुरू करें",
     dashboard: "डैशबोर्ड",
     signOut: "साइन आउट",
@@ -688,6 +689,32 @@ export const HI_DICTIONARY: TranslationDictionary = {
     adminTitle: "प्रशासनिक प्रबंधन",
     adminSubtitle:
       "सत्यापित सरकारी योजनाओं, सिस्टम सारांश और गैर-व्यक्तिगत ऑडिट लॉग का प्रबंधन करें।",
+  },
+  demo: {
+    bannerText:
+      "डेमो मोड — सिम्युलेटेड डेटा का उपयोग हो रहा है। बदलाव केवल आपके ब्राउज़र में सहेजे जाते हैं और वास्तविक सर्वर पर नहीं भेजे जाते।",
+    currentRoleLabel: "डेमो भूमिका",
+    switchAccountLabel: "डेमो खाता बदलें",
+    resetDataButton: "डेमो डेटा रीसेट करें",
+    resetSuccessToast: "सिंथेटिक डेमो डेटा मूल स्थिति में वापस आ गया है।",
+    exitDemoButton: "डेमो मोड से बाहर निकलें",
+    cardsTitle: "इंटरैक्टिव डेमो आज़माएँ",
+    cardsSubtitle:
+      "बिना वास्तविक सर्वर या लॉगिन के स्थानीय सिंथेटिक डेटा के साथ सभी भूमिकाओं का अनुभव करें।",
+    exploreDemoButton: "डेमो देखें",
+    quickSelectorLabel: "या सीधे डेमो भूमिका चुनें",
+    roleNames: {
+      ELDER: "वरिष्ठ नागरिक",
+      FAMILY: "परिवार सदस्य",
+      CARETAKER: "देखभालकर्ता",
+      ADMIN: "प्रशासक",
+    },
+    ocrSimulationNotice:
+      "डेमो सूचना: दस्तावेज़ प्रीव्यू और OCR पाठ निष्कर्षण स्थानीय सिंथेटिक उदाहरणों पर आधारित हैं।",
+    eligibilitySimulationNotice:
+      "डेमो सूचना: पात्रता जाँच स्थानीय नियमों पर सिम्युलेट की गई है और यह आधिकारिक सरकारी निर्णय नहीं है।",
+    voiceSimulationNotice:
+      "डेमो सूचना: वॉइस सहायता आपके ब्राउज़र में स्थानीय रूप से सिम्युलेट होती है।",
   },
   // Verified English legal/consent wording intentionally retained per Phase 1 policy.
   legalNote: EN_DICTIONARY.legalNote,

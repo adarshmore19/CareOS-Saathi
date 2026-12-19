@@ -34,6 +34,7 @@ export const EN_DICTIONARY: TranslationDictionary = {
     forFamilies: "For families",
     about: "About",
     signIn: "Sign in",
+    demo: "Demo",
     getStarted: "Get started",
     dashboard: "Dashboard",
     signOut: "Sign out",
@@ -690,6 +691,32 @@ export const EN_DICTIONARY: TranslationDictionary = {
     adminTitle: "Administrator Governance",
     adminSubtitle:
       "Manage curated government schemes, verification metadata, and non-PHI audit events.",
+  },
+  demo: {
+    bannerText:
+      "DEMO MODE — Using simulated data. Changes are stored locally and are not sent to a real backend.",
+    currentRoleLabel: "Demo Role",
+    switchAccountLabel: "Switch demo account",
+    resetDataButton: "Reset demo data",
+    resetSuccessToast: "Synthetic demo dataset restored to defaults.",
+    exitDemoButton: "Exit demo mode",
+    cardsTitle: "Explore Interactive Frontend Demo",
+    cardsSubtitle:
+      "Try every role locally using synthetic Indian care profiles, local browser storage, and zero live backend or Supabase calls.",
+    exploreDemoButton: "Explore Demo",
+    quickSelectorLabel: "Or pick a demo persona directly",
+    roleNames: {
+      ELDER: "Elder",
+      FAMILY: "Family Member",
+      CARETAKER: "Caretaker",
+      ADMIN: "Administrator",
+    },
+    ocrSimulationNotice:
+      "Demo Simulation Notice: Document previews and OCR text extraction run locally with synthetic sample output.",
+    eligibilitySimulationNotice:
+      "Demo Simulation Notice: Eligibility evaluation runs deterministically on synthetic rules and does not issue official decisions.",
+    voiceSimulationNotice:
+      "Demo Simulation Notice: Voice interpretation runs locally in your browser without sending audio to a live server.",
   },
   legalNote:
     "CareOS Saathi provides informational guidance and organization tools. Final eligibility decisions for government benefits are made solely by the relevant government authorities.",

@@ -30,6 +30,7 @@ export interface TranslationDictionary {
     forFamilies: string;
     about: string;
     signIn: string;
+    demo: string;
     getStarted: string;
     dashboard: string;
     signOut: string;
@@ -390,6 +391,22 @@ export interface TranslationDictionary {
     profileSubtitle: string;
     adminTitle: string;
     adminSubtitle: string;
+  };
+  demo: {
+    bannerText: string;
+    currentRoleLabel: string;
+    switchAccountLabel: string;
+    resetDataButton: string;
+    resetSuccessToast: string;
+    exitDemoButton: string;
+    cardsTitle: string;
+    cardsSubtitle: string;
+    exploreDemoButton: string;
+    quickSelectorLabel: string;
+    roleNames: Record<"ELDER" | "FAMILY" | "CARETAKER" | "ADMIN", string>;
+    ocrSimulationNotice: string;
+    eligibilitySimulationNotice: string;
+    voiceSimulationNotice: string;
   };
   legalNote: string;
   consentCheckboxLegal: string;

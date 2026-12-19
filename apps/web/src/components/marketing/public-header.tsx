@@ -66,7 +66,7 @@ export function PublicHeader({ isAuthenticated = false }: PublicHeaderProps) {
           ) : (
             <>
               <Button asChild variant="outline">
-                <Link href="/login">{t.nav.signIn}</Link>
+                <Link href="/demo">{t.nav.demo}</Link>
               </Button>
               <Button asChild>
                 <Link href="/register">{t.nav.getStarted}</Link>
@@ -109,7 +109,7 @@ export function PublicHeader({ isAuthenticated = false }: PublicHeaderProps) {
                   ) : (
                     <>
                       <Button asChild variant="outline" onClick={() => setOpen(false)}>
-                        <Link href="/login">{t.nav.signIn}</Link>
+                        <Link href="/demo">{t.nav.demo}</Link>
                       </Button>
                       <Button asChild onClick={() => setOpen(false)}>
                         <Link href="/register">{t.nav.getStarted}</Link>

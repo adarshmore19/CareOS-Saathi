@@ -14,9 +14,10 @@ interface AuthShellProps {
   title?: string;
   subtitle?: string;
   children: React.ReactNode;
+  belowContent?: React.ReactNode;
 }
 
-export function AuthShell({ screen, title, subtitle, children }: AuthShellProps) {
+export function AuthShell({ screen, title, subtitle, children, belowContent }: AuthShellProps) {
   const { t } = useLanguage();
 
   const resolvedTitle =
@@ -68,16 +69,19 @@ export function AuthShell({ screen, title, subtitle, children }: AuthShellProps)
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-14">
-        <FloralFrame>
-          <NouveauCard ornate className="p-6 sm:p-8">
-            <div className="mb-6 space-y-2">
-              <h1 className="text-3xl font-bold text-[#1c2526]">{resolvedTitle}</h1>
-              <p className="text-base text-[#495858]">{resolvedSubtitle}</p>
-            </div>
-            {children}
-          </NouveauCard>
-        </FloralFrame>
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-xl">
+          <FloralFrame>
+            <NouveauCard ornate className="p-6 sm:p-8">
+              <div className="mb-6 space-y-2">
+                <h1 className="text-3xl font-bold text-[#1c2526]">{resolvedTitle}</h1>
+                <p className="text-base text-[#495858]">{resolvedSubtitle}</p>
+              </div>
+              {children}
+            </NouveauCard>
+          </FloralFrame>
+        </div>
+        {belowContent && <div className="mt-10">{belowContent}</div>}
       </main>
     </div>
   );

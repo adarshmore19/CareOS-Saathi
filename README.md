@@ -31,7 +31,7 @@
 
 ## Routes & Endpoints Overview
 
-- **Public Web:** `/`, `/privacy`, `/terms`, `/accessibility`
+- **Public Web:** `/`, `/demo`, `/privacy`, `/terms`, `/accessibility`
 - **Authentication:** `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/auth/callback`
 - **Protected Workspaces:** `/onboarding`, `/dashboard`, `/dashboard/elder`, `/dashboard/family`, `/dashboard/caretaker`, `/medications`, `/my-care`, `/family`, `/documents`, `/schemes`, `/applications`, `/voice`, `/profile`, `/settings`, `/admin`
 - **Backend API:** `/health`, `/health/ready`, `/api/v1`, `/api/v1/auth/*`, `/api/v1/profiles/*`, `/api/v1/elders/*`, `/api/v1/elders/{elder_id}/medications*`, `/api/v1/elders/{elder_id}/appointments*`, `/api/v1/elders/{elder_id}/followups*`, `/api/v1/elders/{elder_id}/care-tasks*`, `/api/v1/elders/{elder_id}/reminders*`, `/api/v1/elders/{elder_id}/documents*`, `/api/v1/schemes*`, `/api/v1/elders/{elder_id}/schemes/{scheme_id}/evaluate`, `/api/v1/elders/{elder_id}/applications*`, `/api/v1/notifications*`, `/api/v1/voice/*`, `/api/v1/admin/*`, `/api/v1/invitations/*`
@@ -47,6 +47,29 @@ For deeper details, see:
 - [docs/API_REFERENCE.md](docs/API_REFERENCE.md)
 - [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)
 - [docs/FINAL_IMPLEMENTATION_REPORT.md](docs/FINAL_IMPLEMENTATION_REPORT.md)
+
+---
+
+## Interactive Frontend-Only Demo Mode
+
+Anyone visiting CareOS Saathi can explore all workspaces locally without signing up, running FastAPI, or connecting to Supabase:
+
+- **Launch:** Click the **Demo** button in the site header (opens [`/demo`](/demo)) or choose a role card on `/login#demo`.
+- **Roles Included (Synthetic Indian Profiles):**
+  - **Elder:** `Savita Kulkarni` (`/dashboard/elder`) — daily medications, adherence logs, appointments, documents, schemes, eligibility checks, applications, and browser voice assistant.
+  - **Family Member:** `Rahul Kulkarni` (`/dashboard/family`) — linked elder overview, care task assignment, relationship & consent management, and application tracking.
+  - **Caretaker:** `Meera Patil` (`/dashboard/caretaker`) — assigned elder schedules, medication logging, task completion, and care activity notes.
+  - **Administrator:** `Demo Administrator` (`/admin`) — scheme catalog management, simulated platform analytics, synthetic users/elders directory, application review, documents, and audit activity logs.
+- **Strict Separation & Persistence:**
+  - Powered entirely inside `apps/web/src/demo/` (`sessionStorage` + `careos_demo_role` cookie for session/role routing and isolated `localStorage` for demo data).
+  - Zero network calls to FastAPI or Supabase are executed in Demo Mode (`"demo"` vs `"production"` mode separation in `apps/web/src/lib/api-client.ts`).
+  - Use the persistent top **Demo Control Panel** to **Switch demo account**, **Reset demo data**, or **Exit demo mode**.
+
+To run only the frontend and explore Demo Mode locally without starting backend services:
+
+```bash
+make dev-web   # Runs Next.js on http://localhost:3000
+```
 
 ---
 

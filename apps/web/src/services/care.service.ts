@@ -142,6 +142,17 @@ export const careService = {
     });
   },
 
+  deleteMedication(
+    elderId: string,
+    medicationId: string,
+    accessToken: string
+  ): Promise<ApiEnvelope<{ deleted: string }>> {
+    return apiRequest(`/api/v1/elders/${elderId}/medications/${medicationId}`, {
+      method: "DELETE",
+      accessToken,
+    });
+  },
+
   listSchedules(
     elderId: string,
     accessToken: string
@@ -372,6 +383,59 @@ export const careService = {
   ): Promise<ApiEnvelope<CareTask>> {
     return apiRequest(`/api/v1/elders/${elderId}/care-tasks/${taskId}/complete`, {
       method: "POST",
+      accessToken,
+    });
+  },
+
+  deleteCareTask(
+    elderId: string,
+    taskId: string,
+    accessToken: string
+  ): Promise<ApiEnvelope<{ deleted: string }>> {
+    return apiRequest(`/api/v1/elders/${elderId}/care-tasks/${taskId}`, {
+      method: "DELETE",
+      accessToken,
+    });
+  },
+
+  listCareNotes(
+    elderId: string,
+    accessToken: string
+  ): Promise<
+    ApiEnvelope<
+      Array<{
+        id: string;
+        elderId: string;
+        authorUserId: string;
+        authorName: string;
+        content: string;
+        createdAt: string;
+      }>
+    >
+  > {
+    return apiRequest(`/api/v1/elders/${elderId}/care-notes`, {
+      accessToken,
+      cache: "no-store",
+    });
+  },
+
+  addCareNote(
+    elderId: string,
+    content: string,
+    accessToken: string
+  ): Promise<
+    ApiEnvelope<{
+      id: string;
+      elderId: string;
+      authorUserId: string;
+      authorName: string;
+      content: string;
+      createdAt: string;
+    }>
+  > {
+    return apiRequest(`/api/v1/elders/${elderId}/care-notes`, {
+      method: "POST",
+      body: { content },
       accessToken,
     });
   },

@@ -2,6 +2,7 @@
 
 import { Languages } from "lucide-react";
 import type { SupportedLanguage } from "@careos-saathi/shared-types";
+import { DEMO_ACCESS_TOKEN, isDemoModeActive } from "@/demo";
 import { LANGUAGE_OPTIONS } from "@/lib/i18n/dictionaries";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -21,6 +22,13 @@ export function LanguageSelector({ className, persistToProfile = false }: Langua
     if (!persistToProfile) return;
 
     try {
+      if (isDemoModeActive()) {
+        await identityService.updateMyProfile(
+          { preferredLanguage: nextLanguage },
+          DEMO_ACCESS_TOKEN
+        );
+        return;
+      }
       const supabase = createSupabaseBrowserClient();
       const {
         data: { session },
