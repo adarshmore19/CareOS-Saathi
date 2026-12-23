@@ -151,4 +151,42 @@ test.describe("CareOS Saathi Public, Auth, i18n, and Accessibility E2E", () => {
     await page.getByRole("button", { name: /Exit demo mode/i }).click();
     await expect(page).toHaveURL(/\/login/);
   });
+
+  test("toggles Easy View senior-friendly UI across public and workspace routes without overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const toggle = page.getByTestId("elder-mode-toggle").first();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await toggle.click();
+
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveClass(/elder-friendly/);
+
+    const desktopFontSize = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize)
+    );
+    expect(desktopFontSize).toBeGreaterThan(16);
+
+    const desktopOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(desktopOverflow).toBe(false);
+
+    // Persists across route navigation and reload
+    await page.getByRole("link", { name: "Demo" }).click();
+    await expect(page).toHaveURL(/\/demo/);
+    await expect(page.locator("html")).toHaveClass(/elder-friendly/);
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(/elder-friendly/);
+
+    // Verify mobile layout has zero overflow in Easy View
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(mobileOverflow).toBe(false);
+  });
 });

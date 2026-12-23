@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ElderModeToggle } from "@/components/common/elder-mode-toggle";
 import { LanguageSelector } from "@/components/common/language-selector";
 import { FloralFrame, NouveauCard } from "@/components/nouveau";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -56,7 +57,8 @@ export function AuthShell({ screen, title, subtitle, children, belowContent }: A
             </span>
             <span className="text-xl font-bold text-[#1c2526]">{t.brandName}</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <ElderModeToggle />
             <LanguageSelector />
             <Link
               href="/"

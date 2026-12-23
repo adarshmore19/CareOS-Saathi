@@ -2,6 +2,11 @@ export interface TranslationDictionary {
   brandName: string;
   tagline: string;
   languageLabel: string;
+  elderMode: {
+    labelOff: string;
+    labelOn: string;
+    ariaLabel: string;
+  };
   common: {
     home: string;
     openMenu: string;

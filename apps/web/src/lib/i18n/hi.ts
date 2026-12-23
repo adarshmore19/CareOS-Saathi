@@ -5,6 +5,11 @@ export const HI_DICTIONARY: TranslationDictionary = {
   brandName: "केअरओएस साथी",
   tagline: "वरिष्ठ नागरिक देखभाल एवं सरकारी लाभ सहायता",
   languageLabel: "पसंदीदा भाषा",
+  elderMode: {
+    labelOff: "सरल दृश्य",
+    labelOn: "सरल दृश्य: चालू",
+    ariaLabel: "वरिष्ठ नागरिकों के लिए बड़े अक्षर, उच्च कंट्रास्ट और शांत लेआउट चालू या बंद करें",
+  },
   common: {
     home: "होम",
     openMenu: "मेनू खोलें",

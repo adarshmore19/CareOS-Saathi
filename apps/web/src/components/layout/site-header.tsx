@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { ElderModeToggle } from "@/components/common/elder-mode-toggle";
 import { LanguageSelector } from "@/components/common/language-selector";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +41,8 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <ElderModeToggle />
         <LanguageSelector persistToProfile />
         <Badge variant="outline" className="hidden sm:inline-flex">
           {t.common.phase1Badge}

@@ -188,3 +188,70 @@
     transform: none;
   }
 }
+
+/* Elder-Friendly ("Easy View") accessible global mode */
+html.elder-friendly {
+  font-size: 18px;
+  scroll-behavior: auto;
+  --color-background: #fffffa;
+  --color-surface: #fffbe0;
+  --color-text: #0d1617;
+  --color-text-muted: #243334;
+  --color-border: #8c7f52;
+  --color-primary: #006666;
+  --color-primary-hover: #004d4d;
+  --card: #ffffff;
+  --border: #8c7f52;
+}
+
+@media (min-width: 640px) {
+  html.elder-friendly {
+    font-size: 19.5px;
+  }
+}
+
+html.elder-friendly body {
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+}
+
+html.elder-friendly p,
+html.elder-friendly li,
+html.elder-friendly label {
+  font-weight: 500;
+}
+
+html.elder-friendly button,
+html.elder-friendly [role="button"],
+html.elder-friendly input,
+html.elder-friendly select,
+html.elder-friendly textarea {
+  min-height: 48px;
+}
+
+html.elder-friendly input,
+html.elder-friendly select,
+html.elder-friendly textarea {
+  border-width: 2px;
+  background-color: #ffffff;
+}
+
+html.elder-friendly *:focus-visible {
+  outline: 4px solid #005f9e;
+  outline-offset: 2px;
+}
+
+html.elder-friendly .nouveau-enter,
+html.elder-friendly .nouveau-stagger-1,
+html.elder-friendly .nouveau-stagger-2,
+html.elder-friendly .nouveau-stagger-3 {
+  animation: none;
+}
+
+html.elder-friendly .nouveau-hover-lift {
+  transition: none;
+}
+
+html.elder-friendly .nouveau-hover-lift:hover {
+  transform: none;
+}

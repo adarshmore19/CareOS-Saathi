@@ -4,6 +4,12 @@ export const EN_DICTIONARY: TranslationDictionary = {
   brandName: "CareOS Saathi",
   tagline: "Elderly Care & Public Benefits Assistance",
   languageLabel: "Preferred language",
+  elderMode: {
+    labelOff: "Easy View",
+    labelOn: "Easy View: ON",
+    ariaLabel:
+      "Toggle senior-friendly large text, high contrast, and calm layout across the website",
+  },
   common: {
     home: "Home",
     openMenu: "Open menu",

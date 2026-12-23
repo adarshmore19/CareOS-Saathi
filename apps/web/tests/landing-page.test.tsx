@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LandingPage } from "@/components/marketing/landing-page";
+import { ElderModeProvider } from "@/lib/accessibility/elder-mode-context";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 
 describe("Public Landing Page & Translations", () => {
@@ -87,5 +88,35 @@ describe("Public Landing Page & Translations", () => {
       screen.getAllByText(/Final eligibility decisions for government benefits are made solely/i)
         .length
     ).toBeGreaterThanOrEqual(1);
+  });
+
+  it("toggles global Elder-Friendly Easy View mode across document root and localized labels", () => {
+    document.cookie = "careos_lang=en; path=/";
+    render(
+      <ElderModeProvider>
+        <LanguageProvider>
+          <LandingPage />
+        </LanguageProvider>
+      </ElderModeProvider>
+    );
+
+    const toggle = screen.getAllByTestId("elder-mode-toggle")[0]!;
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(toggle).toHaveTextContent("Easy View");
+    expect(document.documentElement.classList.contains("elder-friendly")).toBe(false);
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(toggle).toHaveTextContent("Easy View: ON");
+    expect(document.documentElement.classList.contains("elder-friendly")).toBe(true);
+
+    // Localized label updates when switching to Hindi
+    fireEvent.change(screen.getByLabelText("Preferred language"), { target: { value: "hi" } });
+    expect(toggle).toHaveTextContent("सरल दृश्य: चालू");
+
+    // Toggle back off cleanly
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(document.documentElement.classList.contains("elder-friendly")).toBe(false);
   });
 });

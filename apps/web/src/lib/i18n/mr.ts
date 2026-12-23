@@ -5,6 +5,12 @@ export const MR_DICTIONARY: TranslationDictionary = {
   brandName: "केअरओएस साथी",
   tagline: "ज्येष्ठ नागरिक काळजी व शासकीय योजना सहाय्य",
   languageLabel: "पसंतीची भाषा",
+  elderMode: {
+    labelOff: "सोपा मोड",
+    labelOn: "सोपा मोड: सुरू",
+    ariaLabel:
+      "ज्येष्ठ नागरिकांसाठी मोठे अक्षर, उच्च कॉन्ट्रास्ट आणि साधा लेआउट चालू किंवा बंद करा",
+  },
   common: {
     home: "मुख्यपृष्ठ",
     openMenu: "मेनू उघडा",

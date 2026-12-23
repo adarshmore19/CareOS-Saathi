@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, ShieldCheck } from "lucide-react";
+import { ElderModeToggle } from "@/components/common/elder-mode-toggle";
 import { LanguageSelector } from "@/components/common/language-selector";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,19 +46,20 @@ export function PublicHeader({ isAuthenticated = false }: PublicHeaderProps) {
           </span>
         </Link>
 
-        <nav aria-label="Public navigation" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Public navigation" className="hidden items-center gap-4 xl:gap-6 lg:flex">
           {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="min-h-11 inline-flex items-center text-base font-medium text-[#1c2526] transition-colors hover:text-[#008080]"
+              className="min-h-11 inline-flex items-center whitespace-nowrap text-base font-medium text-[#1c2526] transition-colors hover:text-[#008080]"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2 lg:flex">
+          <ElderModeToggle />
           <LanguageSelector />
           {isAuthenticated ? (
             <Button asChild>
@@ -100,7 +102,10 @@ export function PublicHeader({ isAuthenticated = false }: PublicHeaderProps) {
                 ))}
               </nav>
               <div className="mt-6 space-y-4 border-t border-[#d6ceb0] pt-6">
-                <LanguageSelector />
+                <div className="flex flex-wrap items-center gap-2">
+                  <ElderModeToggle />
+                  <LanguageSelector />
+                </div>
                 <div className="flex flex-col gap-2.5">
                   {isAuthenticated ? (
                     <Button asChild onClick={() => setOpen(false)}>

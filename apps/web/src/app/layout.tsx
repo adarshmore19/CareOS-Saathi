@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ElderModeProvider } from "@/lib/accessibility/elder-mode-context";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 import "@/styles/globals.css";
 
@@ -25,7 +26,9 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <LanguageProvider>{children}</LanguageProvider>
+        <ElderModeProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </ElderModeProvider>
       </body>
     </html>
   );
